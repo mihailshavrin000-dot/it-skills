@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Диплом или реальные навыки — Apple Studio 3D Keynote v2 | Шаврин М. Р.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white-bg: #FBFBFD;
+    --sand-bg: #EAE3DB;
+    --obsidian-bg: #09090B;
+
+    --ink-dark: #1D1D1F;
+    --muted-dark: #6E6E73;
+    --ink-light: #F5F5F7;
+    --muted-light: #98989D;
+
+    --steel: #3B74D4;
+    --steel-soft: #6A9BE8;
+    --bronze: #B68A58;
+    --bronze-soft: #D4B084;
+    --sage: #3D8B68;
+
+    --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--white-bg);
+    color: var(--ink-dark);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+  }
+
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Unified Cinema Stage Backdrop */
+  .stage-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 45%, #FFFFFF 0%, #F3F3F6 100%);
+    transition: background 0.9s var(--ease-cinema);
+  }
+  body.theme-white .stage-bg {
+    background: radial-gradient(ellipse 68% 58% at 50% 42%, #FFFFFF 0%, #F2F2F6 100%);
+  }
+  body.theme-obsidian .stage-bg {
+    background:
+      radial-gradient(ellipse 62% 52% at 50% 38%, #171A24 0%, #09090B 72%),
+      #09090B;
+  }
+  body.theme-sand .stage-bg {
+    background: radial-gradient(ellipse 72% 62% at 48% 45%, #F3EDE6 0%, #E1D8CE 100%);
+  }
+
+  /* Full-Viewport Autonomous 3D Studio Engine Canvas */
+  #studio3d {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Subtle cinematic shutter pulse between scenes */
+  .shutter-pulse {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.36s ease;
+  }
+  .shutter-pulse.on { opacity: 1; }
+
+  /* Hairline Top Progress */
+  .progress-rail {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: rgba(128, 128, 134, 0.16);
+    z-index: 120;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 10%;
+    background: var(--ink-dark);
+    transition: width 0.7s var(--ease-cinema), background 0.5s ease;
+  }
+  body.theme-obsidian .progress-fill { background: #F5F5F7; }
+
+  /* Floating Adaptive Top Chrome */
+  .top-hud {
+    position: fixed;
+    top: 22px; left: 38px; right: 38px;
+    z-index: 110;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: var(--ink-dark);
+    transition: all 0.5s var(--ease-cinema);
+  }
+  body.theme-obsidian .hud-pill {
+    background: rgba(28, 28, 34, 0.64);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(245, 245, 247, 0.88);
+  }
+  body.theme-sand .hud-pill {
+    background: rgba(250, 246, 241, 0.74);
+    border: 1px solid rgba(60, 48, 38, 0.11);
+    color: #2B241E;
+  }
+  .hud-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 3px 7px;
+    border-radius: 7px;
+    transition: background 0.2s;
+  }
+  .hud-btn:hover { background: rgba(128, 128, 134, 0.16); }
+
+  /* Bottom Capsule Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 110;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.06);
+    transition: all 0.5s var(--ease-cinema);
+  }
+  body.theme-obsidian .bottom-nav {
+    background: rgba(24, 24, 30, 0.70);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  body.theme-sand .bottom-nav {
+    background: rgba(250, 246, 241, 0.80);
+    border: 1px solid rgba(60, 48, 38, 0.10);
+  }
+  .nav-arrow {
+    border: none;
+    background: transparent;
+    color: var(--muted-dark);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 7px;
+  }
+  body.theme-obsidian .nav-arrow { color: var(--muted-light); }
+  .nav-arrow:hover { color: var(--steel); }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(128, 128, 134, 0.34);
+    cursor: pointer;
+    transition: all 0.4s var(--ease-cinema);
+  }
+  .dot.active { width: 24px; background: var(--ink-dark); }
+  body.theme-obsidian .dot.active { background: #F5F5F7; }
+
+  /* Continuous Camera Depth Stage */
+  .deck {
+    position: relative;
+    z-index: 10;
+    width: 100vw;
+    height: 100vh;
+    perspective: 2200px;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 78px 72px 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 18px, -250px) scale(0.92) rotateX(2deg);
+    filter: blur(8px);
+    transition:
+      opacity 0.78s var(--ease-cinema),
+      transform 0.94s var(--ease-cinema),
+      filter 0.72s var(--ease-cinema),
+      visibility 0.78s;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+    filter: blur(0);
+    z-index: 20;
+  }
+  .slide.prev {
+    opacity: 0;
+    transform: translate3d(0, -14px, 210px) scale(1.08) rotateX(-2deg);
+    filter: blur(9px);
+  }
+  .slide.dark { color: var(--ink-light); }
+  .slide.light { color: var(--ink-dark); }
+
+  .wrap {
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Kinetic Stagger Reveals */
+  .k {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s var(--ease-cinema), transform 0.88s var(--ease-cinema);
+  }
+  .slide.active .k { opacity: 1; transform: translateY(0); }
+  .slide.active .d1 { transition-delay: 0.07s; }
+  .slide.active .d2 { transition-delay: 0.16s; }
+  .slide.active .d3 { transition-delay: 0.25s; }
+  .slide.active .d4 { transition-delay: 0.34s; }
+  .slide.active .d5 { transition-delay: 0.43s; }
+
+  /* Apple Editorial Typography */
+  .eyebrow {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-dark);
+    margin-bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dark .eyebrow { color: var(--muted-light); }
+  .eyebrow-bar { width: 22px; height: 1.5px; background: currentColor; opacity: 0.65; }
+
+  .title-hero {
+    font-size: clamp(32px, 4.1vw, 56px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.036em;
+  }
+  .title-h2 {
+    font-size: clamp(28px, 3.5vw, 50px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.034em;
+  }
+  .lead {
+    font-size: clamp(15px, 1.3vw, 18.5px);
+    line-height: 1.54;
+    font-weight: 400;
+    color: var(--muted-dark);
+    max-width: 640px;
+    margin-top: 12px;
+  }
+  .dark .lead { color: var(--muted-light); }
+
+  .c-steel { color: var(--steel); }
+  .dark .c-steel { color: var(--steel-soft); }
+  .c-bronze { color: var(--bronze); }
+  .dark .c-bronze { color: var(--bronze-soft); }
+  .c-sage { color: var(--sage); }
+
+  /* Glass Cards */
+  .glass-card {
+    border-radius: 22px;
+    padding: 22px 24px;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    transition: transform 0.3s var(--ease-ui), border-color 0.3s ease;
+  }
+  .light .glass-card {
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.045);
+  }
+  .dark .glass-card {
+    background: rgba(22, 23, 29, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+  }
+  body.theme-sand .glass-card {
+    background: rgba(252, 249, 245, 0.74);
+    border: 1px solid rgba(60, 48, 38, 0.10);
+    box-shadow: 0 12px 32px rgba(60, 48, 38, 0.06);
+  }
+
+  /* Segmented Control */
+  .seg-bar {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 11px;
+    gap: 3px;
+    backdrop-filter: blur(16px);
+  }
+  .dark .seg-bar { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
+  .light .seg-bar { background: rgba(0, 0, 0, 0.06); border: 1px solid rgba(0, 0, 0, 0.06); }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: all 0.25s var(--ease-ui);
+  }
+  .seg-btn.active {
+    background: #FFFFFF;
+    color: #1D1D1F;
+    opacity: 1;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  /* Cinema Wings Framing Center 3D Models */
+  .cinema-wings {
+    display: grid;
+    grid-template-columns: 312px 1fr 312px;
+    gap: 24px;
+    align-items: center;
+    margin-top: 24px;
+    min-height: 360px;
+  }
+  .wing-stat {
+    padding: 18px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .light .wing-stat { border-top-color: rgba(0, 0, 0, 0.10); }
+  .wing-stat:first-child { border-top: none; padding-top: 0; }
+  .wing-num {
+    font-size: clamp(32px, 3.3vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+  }
+
+  /* Cover */
+  .cover-center {
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 20;
+  }
+  .cover-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: 38px;
+    padding: 16px 32px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.80);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.05);
+  }
+
+  .filter-chip {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: rgba(29, 29, 31, 0.06);
+    color: #5C4E44;
+    text-decoration: line-through;
+    margin: 3px 3px 0 0;
+  }
+
+  .bg-monument-text {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(92px, 16vw, 220px);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: rgba(255, 255, 255, 0.055);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .traj-btn {
+    width: 100%;
+    text-align: left;
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(16px);
+    cursor: pointer;
+    font: inherit;
+    color: var(--ink-dark);
+    transition: all 0.3s var(--ease-ui);
+  }
+  .traj-btn:hover, .traj-btn.active {
+    background: #FFFFFF;
+    border-color: var(--steel);
+    transform: translateX(4px);
+    box-shadow: 0 10px 26px rgba(59, 116, 212, 0.10);
+  }
+
+  .slab-row {
+    width: 100%;
+    text-align: left;
+    padding: 15px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(60, 48, 38, 0.10);
+    background: rgba(252, 249, 245, 0.68);
+    backdrop-filter: blur(16px);
+    cursor: pointer;
+    font: inherit;
+    color: var(--ink-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    transition: all 0.3s var(--ease-ui);
+  }
+  .slab-row:hover, .slab-row.active {
+    background: #FFFFFF;
+    border-color: rgba(59, 116, 212, 0.55);
+    transform: translateX(6px);
+    box-shadow: 0 10px 28px rgba(60, 48, 38, 0.08);
+  }
+
+  .role-tab {
+    width: 100%;
+    text-align: left;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(14px);
+    font: inherit;
+    color: var(--ink-dark);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.28s var(--ease-ui);
+  }
+  .role-tab:hover { background: #FFFFFF; }
+  .role-tab.active {
+    background: #FFFFFF;
+    border-color: rgba(0, 0, 0, 0.14);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+    transform: translateX(4px);
+  }
+
+  .studio-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+    padding: 14px 30px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background: #F5F5F7;
+    color: #09090B;
+    font-size: 15px;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s var(--ease-ui), background 0.2s;
+  }
+  .studio-cta:hover { transform: translateY(-2px); background: #FFFFFF; }
+
+  /* AI Assistant */
+  .ai-fab {
+    position: fixed;
+    right: 30px;
+    bottom: 20px;
+    z-index: 200;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 16px 8px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: rgba(29, 29, 31, 0.90);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: #F5F5F7;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    transition: all 0.28s var(--ease-ui);
+  }
+  body.theme-obsidian .ai-fab {
+    background: rgba(245, 245, 247, 0.92);
+    color: #09090B;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+  .ai-fab:hover { transform: translateY(-2px); }
+  .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--steel-soft); }
+
+  .ai-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 240;
+    background: rgba(9, 9, 11, 0.34);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+  .ai-overlay.open { opacity: 1; visibility: visible; }
+
+  .ai-sheet {
+    position: fixed;
+    top: 14px; right: 14px; bottom: 14px;
+    width: min(460px, calc(100vw - 28px));
+    z-index: 250;
+    border-radius: 26px;
+    background: rgba(20, 20, 24, 0.95);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: -16px 0 60px rgba(0, 0, 0, 0.52);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    color: #F5F5F7;
+    transform: translateX(calc(100% + 44px));
+    transition: transform 0.48s var(--ease-cinema);
+  }
+  .ai-sheet.open { transform: translateX(0); }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    gap: 8px;
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; display: inline-block; margin-right: 7px; }
+  .ctx-chip {
+    margin-top: 9px;
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 600;
+    color: #A1A1AA;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .cfg-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    font-size: 12px;
+  }
+  .cfg-drawer.open { display: flex; }
+  .cfg-drawer input, .cfg-drawer select {
+    background: #0B0B0E;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .chat-feed {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    user-select: text;
+  }
+  .chat-feed::-webkit-scrollbar { width: 5px; }
+  .chat-feed::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+
+  .msg { max-width: 92%; padding: 11px 15px; border-radius: 17px; font-size: 13.8px; line-height: 1.52; }
+  .msg-user { align-self: flex-end; background: var(--steel); color: #FFFFFF; border-bottom-right-radius: 5px; }
+  .msg-ai { align-self: flex-start; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.10); color: #F5F5F7; border-bottom-left-radius: 5px; }
+  .msg-ai strong { color: #93C5FD; }
+  .msg-err { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.34); color: #FECACA; }
+
+  .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 10px; }
+  .q-chip {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #D4D4D8;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .q-chip:hover { background: #F5F5F7; color: #09090B; }
+
+  .input-row { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.10); }
+  .mic-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--steel); color: #FFFFFF; font-size: 17px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .mic-btn.recording { background: #DC2626; animation: recPulse 1.1s infinite; }
+  @keyframes recPulse {
+    0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+    70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+  }
+  .q-input { flex: 1; height: 42px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: #FFFFFF; padding: 0 13px; font-size: 13.5px; outline: none; }
+  .q-input:focus { border-color: var(--steel-soft); background: rgba(255, 255, 255, 0.10); }
+  .send-btn { height: 42px; padding: 0 16px; border-radius: 12px; border: none; background: #F5F5F7; color: #09090B; font-weight: 700; font-size: 14px; cursor: pointer; }
+
+  @media (max-width: 980px) {
+    .slide { padding: 66px 22px 78px; overflow-y: auto; justify-content: flex-start; }
+    .cinema-wings { grid-template-columns: 1fr; }
+    .cover-strip { flex-direction: column; border-radius: 22px; gap: 12px; }
+  }
+</style>
+</head>
+<body class="theme-white">
+
+<div class="stage-bg"></div>
+<canvas id="studio3d"></canvas>
+<div class="shutter-pulse" id="shutterPulse"></div>
+<div class="progress-rail"><div class="progress-fill" id="progressBar"></div></div>
+
+<header class="top-hud">
+  <div class="hud-pill">
+    <span>СПбГЭУ · БИ-2602 · Шаврин М. Р.</span>
+  </div>
+  <div class="hud-pill mono">
+    <span id="slideCounter">01 / 10</span>
+    <span style="opacity:0.28;">|</span>
+    <button class="hud-btn" id="timerBtn" title="Таймер 3:00 (клавиша T)">03:00</button>
+    <button class="hud-btn" id="fsBtn" title="Полный экран (клавиша F)">⛶</button>
+  </div>
+</header>
+
+<nav class="bottom-nav">
+  <button class="nav-arrow" id="prevBtn" title="Назад (←)">◀</button>
+  <div id="dotsWrap" style="display:flex;gap:7px;align-items:center;"></div>
+  <button class="nav-arrow" id="nextBtn" title="Вперёд (→ / Пробел)">▶</button>
+</nav>
+
+<button class="ai-fab" id="aiFabBtn" title="Открыть AI-ассистента (клавиша Q)">
+  <span class="ai-dot"></span>
+  <span>AI-Ассистент</span>
+  <span class="mono" style="font-size:10px;opacity:0.6;padding:2px 6px;border-radius:6px;background:rgba(128,128,134,0.22);">Q</span>
+</button>
+
+<div class="ai-overlay" id="aiOverlay"></div>
+<aside class="ai-sheet" id="aiPanel">
+  <div class="sheet-head">
+    <div id="statusBadge" style="display:flex;align-items:center;font-size:13px;font-weight:600;cursor:pointer;" title="Нажмите для настройки ProxyAPI">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="mono" id="engineStatusLabel">ProxyAPI · gpt-4o-mini</span>
+    </div>
+    <div style="display:flex;gap:3px;align-items:center;">
+      <button class="hud-btn" id="clearChatBtn" title="Очистить диалог">↺</button>
+      <button class="hud-btn" id="ttsToggleBtn" title="Голосовая озвучка">🔊</button>
+      <button class="hud-btn" id="apiCfgBtn" title="Настройки API">⚙️</button>
+      <button class="hud-btn" id="closeAiBtn" title="Закрыть (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="mono ctx-chip" id="slideCtxPill">СЦЕНА 01 · ТИТУЛ</div>
+
+  <div class="cfg-drawer" id="apiCfgBox">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="mono" style="color:#A1A1AA;font-weight:600;">ProxyAPI.ru (РФ без VPN)</span>
+      <button class="hud-btn mono" id="testConnBtn" style="background:var(--steel);color:#fff;font-weight:600;padding:4px 10px;">ТЕСТ СВЯЗИ</button>
+    </div>
+    <select id="modelSelect">
+      <option value="gpt-4o-mini">OpenAI GPT-4o mini (быстрый, стабильный)</option>
+      <option value="gpt-4.1-mini">OpenAI GPT-4.1 mini</option>
+      <option value="google/gemini-2.5-flash">Google Gemini 2.5 Flash (универсальный шлюз)</option>
+    </select>
+    <input type="password" id="apiKeyInput" placeholder="Ключ ProxyAPI (sk-...)" />
+    <div id="connTestMsg" style="font-size:11.5px;color:#A1A1AA;line-height:1.4;"></div>
+  </div>
+
+  <div class="chat-feed" id="chatFeed">
+    <div class="msg msg-ai">
+      Здравствуйте! Я живой AI-ассистент исследования Михаила Шаврина. Знаю полный текст статьи, все 8 таблиц из Calc (<strong>N = 1 199</strong>, <strong>744 ЗП</strong>, <strong>50 карточек</strong>) и детали выгрузки через учебный HeadHunter API. Задайте любой вопрос голосом или текстом.
+    </div>
+  </div>
+
+  <div class="chips-wrap" id="chipsRow">
+    <button class="q-chip" data-q="Почему данные собирались через учебный прокси milushkoff.ru/hh-api?">Зачем прокси HH API?</button>
+    <button class="q-chip" data-q="Почему при опыте 1–3 года медиана ЗП с требованием ВО ниже на 13%?">Почему −13% с ВО?</button>
+    <button class="q-chip" data-q="Зачем умножать gross-зарплаты на 0,87 при прогрессивном НДФЛ?">Зачем ×0,87?</button>
+    <button class="q-chip" data-q="Как именно была очищена выборка из 2000 до 1199 вакансий?">Очистка 2000→1199</button>
+    <button class="q-chip" data-q="Какие главные ограничения у исследования?">Ограничения</button>
+  </div>
+
+  <div class="input-row">
+    <button class="mic-btn" id="micBtn" title="Голосовой вопрос преподавателя (ru-RU)">🎙</button>
+    <input type="text" class="q-input" id="qInput" placeholder="Задайте любой живой вопрос по статье..." />
+    <button class="send-btn" id="sendBtn">↑</button>
+  </div>
+</aside>
+
+<main class="deck" id="deck">
+
+  <!-- SCENE 1: APPLE STUDIO COVER -->
+  <section class="slide light active" data-theme="theme-white" data-scene="0" data-name="Титульный кадр">
+    <div class="wrap">
+      <div class="cover-center">
+        <div class="eyebrow k d1" style="justify-content:center;">
+          <span class="eyebrow-bar"></span>Эмпирическое исследование · HeadHunter API · 20.11.2026<span class="eyebrow-bar"></span>
+        </div>
+        <h1 class="title-hero k d2">
+          Диплом или реальные навыки: эмпирический анализ требований к начинающим IT&#8209;специалистам на российском рынке труда
+        </h1>
+        <p class="lead k d3" style="margin:18px auto 0;">
+          Шаврин Михаил Романович · 1 курс бакалавриата, «Бизнес-информатика» (гр. БИ-2602), СПбГЭУ
+        </p>
+
+        <div class="cover-strip k d4">
+          <div style="text-align:left;">
+            <div class="mono c-steel" style="font-size:26px;font-weight:700;">60,6%</div>
+            <div style="font-size:12px;color:var(--muted-dark);">требуют IT-стек</div>
+          </div>
+          <div style="width:1px;height:34px;background:rgba(0,0,0,0.1);"></div>
+          <div style="text-align:left;">
+            <div class="mono c-bronze" style="font-size:26px;font-weight:700;">14,4%</div>
+            <div style="font-size:12px;color:var(--muted-dark);">строгий диплом ВО</div>
+          </div>
+          <div style="width:1px;height:34px;background:rgba(0,0,0,0.1);"></div>
+          <div style="text-align:left;">
+            <div class="mono" style="font-size:26px;font-weight:700;">−13,0%</div>
+            <div style="font-size:12px;color:var(--muted-dark);">медиана с ВО (1–3 г.)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: 3D DATA GLOBE + ORBITING API SATELLITE -->
+  <section class="slide dark" data-theme="theme-obsidian" data-scene="1" data-name="Масштаб среза HeadHunter API">
+    <div class="wrap">
+      <div style="text-align:center;margin-bottom:8px;" class="k d1">
+        <div class="eyebrow" style="justify-content:center;"><span class="eyebrow-bar"></span>01 · Источник и охват<span class="eyebrow-bar"></span></div>
+        <h2 class="title-h2">Срез рынка из HeadHunter API</h2>
+      </div>
+
+      <div class="cinema-wings">
+        <div class="k d2">
+          <div class="wing-stat">
+            <div class="mono" style="font-size:11px;color:var(--muted-light);letter-spacing:0.1em;">ИСХОДНАЯ ВЫГРУЗКА</div>
+            <div class="wing-num mono" data-count="2000">2 000</div>
+            <div style="font-size:13.5px;color:var(--muted-light);margin-top:4px;">уникальных карточек по 19 IT-ролям (area=113, вся Россия, 30 дней)</div>
+          </div>
+          <div class="wing-stat">
+            <div class="mono c-steel" style="font-size:11px;letter-spacing:0.1em;">ОЧИЩЕННОЕ IT-ЯДРО</div>
+            <div class="wing-num mono c-steel" data-count="1199">1 199</div>
+            <div style="font-size:13.5px;color:var(--muted-light);margin-top:4px;">506 «Без опыта» и 693 «Опыт 1–3 года»</div>
+          </div>
+        </div>
+
+        <div></div>
+
+        <div class="k d3" style="text-align:right;">
+          <div class="wing-stat">
+            <div class="mono c-bronze" style="font-size:11px;letter-spacing:0.1em;">ЗАРПЛАТНЫЙ МАССИВ</div>
+            <div class="wing-num mono c-bronze" data-count="744">744</div>
+            <div style="font-size:13.5px;color:var(--muted-light);margin-top:4px;">сопоставимых оферт RUR/мес (441 net + 303 gross ×0,87, 0 выбросов)</div>
+          </div>
+          <div class="wing-stat">
+            <div class="mono" style="font-size:11px;color:#A7F3D0;letter-spacing:0.1em;">ПОЛНЫЙ ТЕКСТ + KEY_SKILLS</div>
+            <div class="wing-num mono" style="color:#A7F3D0;" data-count="50">50</div>
+            <div style="font-size:13.5px;color:var(--muted-light);margin-top:4px;">контрольных карточек (отобрано 60 → 50 валидных IT)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: 3D GLASS FUNNEL & METALLIC FILTER RINGS -->
+  <section class="slide light" data-theme="theme-sand" data-scene="2" data-name="Очистка: отсечение 801 шумовой вакансии">
+    <div class="wrap">
+      <div class="eyebrow k d1"><span class="eyebrow-bar"></span>02 · Методология и чистота выборки</div>
+      <h2 class="title-h2 k d2">Зачем я отсеял <span class="c-bronze">40% выгрузки</span>?</h2>
+
+      <div class="cinema-wings" style="margin-top:16px;">
+        <div class="glass-card k d3">
+          <div class="mono" style="font-size:11px;color:var(--muted-dark);letter-spacing:0.08em;">ОТСЕЯННЫЙ ШУМ</div>
+          <div class="mono c-bronze" style="font-size:44px;font-weight:700;margin:6px 0;">−801</div>
+          <p style="font-size:13.5px;color:var(--muted-dark);line-height:1.5;margin-bottom:12px;">
+            <strong>−28</strong> руководящих / Senior · <strong>−739</strong> РЕГВ в Calc · <strong>−34</strong> ручная проверка с фиксацией причины.
+          </p>
+          <div>
+            <span class="filter-chip">56 × Ozon</span>
+            <span class="filter-chip">Колл-центры</span>
+            <span class="filter-chip">Флористы</span>
+            <span class="filter-chip">Станки ЧПУ</span>
+            <span class="filter-chip">ВЧ/СВЧ</span>
+            <span class="filter-chip">«ПК Windows 10»</span>
+          </div>
+        </div>
+
+        <div></div>
+
+        <div class="glass-card k d4">
+          <div class="mono c-steel" style="font-size:11px;letter-spacing:0.08em;">ПРОШЛИ ОТБОР</div>
+          <div class="mono c-steel" style="font-size:48px;font-weight:700;margin:6px 0;">1 199</div>
+          <p style="font-size:13.5px;color:var(--muted-dark);line-height:1.5;">
+            Строго профильные IT-вакансии с 0 дубликатов по <span class="mono">vacancy_id</span>. Бытовое «знание ПК» исключено из IT-навыков, чтобы не раздувать статистику.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: "ПОНЯЛА" — DETAILED 3D CRYSTAL & BRONZE MONOLITHS ON PODIUM -->
+  <section class="slide dark" data-theme="theme-obsidian" data-scene="3" data-name="Главный результат: 4,2× перевес навыков">
+    <div class="wrap">
+      <div class="bg-monument-text mono" id="s4BgText">4,2×</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;" class="k d1">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-bar"></span>03 · Поняла — Главный ответ исследования</div>
+          <h2 class="title-h2">Стек нужен в <span class="c-steel" id="s4Mult">4,2 раза</span> чаще строгого диплома</h2>
+        </div>
+        <div class="seg-bar" id="s4Toggle">
+          <button class="seg-btn active" data-mode="snippet">Сниппеты (N = 1 199)</button>
+          <button class="seg-btn" data-mode="full">Полные тексты (N = 50)</button>
+        </div>
+      </div>
+
+      <div class="cinema-wings" style="min-height:340px;">
+        <div class="glass-card k d3">
+          <div class="mono c-steel" style="font-size:11px;letter-spacing:0.1em;">КОНКРЕТНЫЕ IT-НАВЫКИ</div>
+          <div class="mono c-steel" id="s4SkillNum" style="font-size:50px;font-weight:700;margin:6px 0;">60,6%</div>
+          <div id="s4SkillSub" style="font-size:13.5px;color:var(--muted-light);line-height:1.5;">
+            726 из 1 199 вакансий содержат конкретный технологический стек уже в коротком сниппете.
+          </div>
+        </div>
+
+        <div></div>
+
+        <div class="glass-card k d4">
+          <div class="mono c-bronze" id="s4EduTitle" style="font-size:11px;letter-spacing:0.1em;">СТРОГОЕ ОКОНЧЕННОЕ ВО</div>
+          <div class="mono c-bronze" id="s4EduNum" style="font-size:50px;font-weight:700;margin:6px 0;">14,4%</div>
+          <div id="s4EduSub" style="font-size:13.5px;color:var(--muted-light);line-height:1.5;">
+            Лишь 173 вакансии требуют диплом без оговорок (любое упоминание ВО — 25,1%). В 50 полных карточках разрыв ещё сильнее: <strong>88,0%</strong> против <strong>14,0%</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: 3D STEPPED TRAJECTORY COLUMNS ON TITANIUM PLATFORM -->
+  <section class="slide light" data-theme="theme-white" data-scene="4" data-name="Эволюция требований: 0 → 1–3 года">
+    <div class="wrap">
+      <div class="eyebrow k d1"><span class="eyebrow-bar"></span>04 · Взросление рынка (χ² Пирсона, все p &lt; 0,001)</div>
+      <h2 class="title-h2 k d2">Как меняется спрос от <span style="color:var(--muted-dark);">0</span> к <span class="c-steel">1–3 годам</span></h2>
+
+      <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:32px;align-items:center;margin-top:24px;min-height:340px;">
+        <div></div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;" class="k d3">
+          <button class="traj-btn active" data-traj="0">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <strong class="c-steel">IT-навыки (стек)</strong>
+              <span class="mono c-steel" style="font-size:16px;font-weight:700;">52,6% → 66,4%</span>
+            </div>
+            <div style="font-size:13px;color:var(--muted-dark);margin-top:5px;">
+              Растёт программирование (15,8%→22,8%), QA/ИБ (10,1%→13,3%) и SQL (5,3%→8,7%). χ² = 23,35.
+            </div>
+          </button>
+
+          <button class="traj-btn" data-traj="1">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <strong class="c-bronze">Строгое оконченное ВО</strong>
+              <span class="mono c-bronze" style="font-size:16px;font-weight:700;">9,1% → 18,3%</span>
+            </div>
+            <div style="font-size:13px;color:var(--muted-dark);margin-top:5px;">
+              Удваивается (χ² = 20,20), пока допуск неоконченного ВО падает с 6,1% до 1,7%, а студентов — с 4,0% до 0,7%.
+            </div>
+          </button>
+
+          <button class="traj-btn" data-traj="2">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <strong>Гибкие навыки (Soft skills)</strong>
+              <span class="mono" style="font-size:16px;font-weight:700;color:var(--muted-dark);">14,4% → 4,8%</span>
+            </div>
+            <div style="font-size:13px;color:var(--muted-dark);margin-top:5px;">
+              Снижение в 3 раза (χ² = 33,90): без опыта ценят обучаемость, с опытом — готовый результат.
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6: 3D EXPLODED ARCHITECTURAL STACK WITH FLOATING 3D CALLOUTS -->
+  <section class="slide light" data-theme="theme-sand" data-scene="5" data-name="4 профиля найма: 46,3% Только навыки">
+    <div class="wrap">
+      <div class="eyebrow k d1"><span class="eyebrow-bar"></span>05 · Архитектура фильтров (N = 1 199)</div>
+      <h2 class="title-h2 k d2">Почти половина рынка — <span class="c-steel">«Только навыки»</span></h2>
+
+      <div style="display:grid;grid-template-columns:0.95fr 1.05fr;gap:30px;align-items:center;margin-top:22px;min-height:340px;">
+        <div style="display:flex;flex-direction:column;gap:10px;" class="k d3">
+          <button class="slab-row active" data-slab="0">
+            <div>
+              <strong style="font-size:15px;">Только навыки (без ВО)</strong>
+              <div style="font-size:12.5px;color:var(--muted-dark);margin-top:2px;">555 вак. · 40,7% без опыта → 50,4% при 1–3 г.</div>
+            </div>
+            <span class="mono c-steel" style="font-size:24px;font-weight:700;">46,3%</span>
+          </button>
+
+          <button class="slab-row" data-slab="1">
+            <div>
+              <strong style="font-size:15px;">Без фильтров в сниппете</strong>
+              <div style="font-size:12.5px;color:var(--muted-dark);margin-top:2px;">343 вак. · стартовая техподдержка или стек в теле</div>
+            </div>
+            <span class="mono" style="font-size:24px;font-weight:700;color:var(--muted-dark);">28,6%</span>
+          </button>
+
+          <button class="slab-row" data-slab="2">
+            <div>
+              <strong style="font-size:15px;">И ВО, и навыки</strong>
+              <div style="font-size:12.5px;color:var(--muted-dark);margin-top:2px;">171 вак. · ИБ, системный анализ, корпорации</div>
+            </div>
+            <span class="mono" style="font-size:24px;font-weight:700;color:#4B5563;">14,3%</span>
+          </button>
+
+          <button class="slab-row" data-slab="3">
+            <div>
+              <strong style="font-size:15px;">Только ВО (без IT-стека)</strong>
+              <div style="font-size:12.5px;color:var(--muted-dark);margin-top:2px;">130 вак. · стажировки с обучением на месте</div>
+            </div>
+            <span class="mono c-bronze" style="font-size:24px;font-weight:700;">10,8%</span>
+          </button>
+        </div>
+
+        <div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 7: "УДИВИЛАСЬ" — 3D TITANIUM CURRENCY TOWERS + GAP BENCHMARK -->
+  <section class="slide dark" data-theme="theme-obsidian" data-scene="6" data-name="Зарплатный парадокс: −13,0%">
+    <div class="wrap">
+      <div class="bg-monument-text mono" id="s7BgText">−13%</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;" class="k d1">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-bar"></span>06 · Удивилась — Зарплатный парадокс (n = 744)</div>
+          <h2 class="title-h2">С опытом 1–3 года медиана с ВО <span class="c-bronze">ниже на 13,0%</span></h2>
+        </div>
+        <div class="seg-bar" id="s7Toggle">
+          <button class="seg-btn active" data-sal="std">×0,87 (744)</button>
+          <button class="seg-btn" data-sal="nom">Номинал</button>
+          <button class="seg-btn" data-sal="net">Только Net</button>
+          <button class="seg-btn" data-sal="gross">Только Gross</button>
+        </div>
+      </div>
+
+      <div class="cinema-wings" style="min-height:335px;">
+        <div class="glass-card k d3">
+          <div class="mono c-steel" style="font-size:11px;letter-spacing:0.1em;">БЕЗ ТРЕБОВАНИЯ ВО (1–3 Г.)</div>
+          <div class="mono c-steel" id="s7NoVo" style="font-size:44px;font-weight:700;margin:6px 0;">100 000 ₽</div>
+          <div style="font-size:13px;color:var(--muted-light);line-height:1.5;">
+            С переходом от 0 к 1–3 годам общая медиана растёт на <strong>+71,6%</strong> (с 58 290 до 100 000 ₽, p &lt; 0,001).
+          </div>
+        </div>
+
+        <div></div>
+
+        <div class="glass-card k d4">
+          <div class="mono c-bronze" style="font-size:11px;letter-spacing:0.1em;">С ТРЕБОВАНИЕМ ВО (1–3 Г.)</div>
+          <div class="mono c-bronze" id="s7WithVo" style="font-size:44px;font-weight:700;margin:6px 0;">87 000 ₽</div>
+          <div id="s7Note" style="font-size:13px;color:var(--muted-light);line-height:1.5;">
+            Разрыв <strong>−13 000 ₽ (−13,0%)</strong> значим по критерию Манна—Уитни: <span class="mono" style="color:#E5E5EA;">U = 9 371,5; p = 0,001</span>. Устойчиво во всех 4 режимах.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 8: THE REVEAL — 3D SPATIAL ROLE ORBS OVER PERSPECTIVE GRID -->
+  <section class="slide light" data-theme="theme-white" data-scene="7" data-name="Разгадка парадокса: структура ролей">
+    <div class="wrap">
+      <div class="eyebrow k d1"><span class="eyebrow-bar"></span>07 · Разгадка парадокса</div>
+      <h2 class="title-h2 k d2">Диплом не снижает доход — всё решает <span class="c-steel">отрасль</span></h2>
+
+      <div style="display:grid;grid-template-columns:0.85fr 1.15fr 0.85fr;gap:22px;align-items:center;margin-top:22px;min-height:340px;">
+        <div style="display:flex;flex-direction:column;gap:8px;" class="k d3">
+          <button class="role-tab active" data-role="ib">
+            <strong style="font-size:13.5px;">Инфобезопасность</strong>
+            <span class="mono c-bronze" style="font-size:12.5px;font-weight:700;">54,1% ВО</span>
+          </button>
+          <button class="role-tab" data-role="analyst">
+            <strong style="font-size:13.5px;">Аналитика</strong>
+            <span class="mono c-bronze" style="font-size:12.5px;font-weight:700;">32,4% ВО</span>
+          </button>
+          <button class="role-tab" data-role="qa">
+            <strong style="font-size:13.5px;">Тестировщик (QA)</strong>
+            <span class="mono c-steel" style="font-size:12.5px;font-weight:700;">24,1% ВО</span>
+          </button>
+          <button class="role-tab" data-role="dev">
+            <strong style="font-size:13.5px;">Разработка (Dev)</strong>
+            <span class="mono c-steel" style="font-size:12.5px;font-weight:700;">23,7% ВО</span>
+          </button>
+          <button class="role-tab" data-role="syseng">
+            <strong style="font-size:13.5px;">Системный инженер</strong>
+            <span class="mono c-sage" style="font-size:12.5px;font-weight:700;">11,4% ВО</span>
+          </button>
+        </div>
+
+        <div></div>
+
+        <div class="glass-card k d4">
+          <div class="mono" id="rTag" style="font-size:11px;color:var(--bronze);letter-spacing:0.08em;text-transform:uppercase;">Регулируемый сегмент</div>
+          <h3 id="rTitle" style="font-size:20px;font-weight:700;margin-top:8px;">Информационная безопасность</h3>
+          <div class="mono c-bronze" id="rMed" style="font-size:40px;font-weight:700;margin:8px 0 2px;">76 469 ₽</div>
+          <div class="mono" id="rVo" style="font-size:11.5px;color:var(--muted-dark);">54,1% ВО · 42,9% строгое ВО</div>
+          <p id="rDesc" style="font-size:13.5px;color:var(--muted-dark);line-height:1.52;margin-top:12px;">
+            Жёсткий барьер по диплому связан с нормами ФСТЭК и 152-ФЗ. Именно концентрация ВО в ИБ смещает медиану вакансий с дипломом вниз.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 9: "ЗАПОМНИЛА" — SOLID 3D METALLIC GYROSCOPE + CRYSTAL CORE -->
+  <section class="slide light" data-theme="theme-sand" data-scene="8" data-name="Стратегия для студента: синергия">
+    <div class="wrap">
+      <div style="text-align:center;" class="k d1">
+        <div class="eyebrow" style="justify-content:center;"><span class="eyebrow-bar"></span>08 · Запомнила — Практический ориентир<span class="eyebrow-bar"></span></div>
+        <h2 class="title-h2">Не «или», а <span class="c-steel">синергия</span></h2>
+      </div>
+
+      <div class="cinema-wings" style="min-height:320px;">
+        <div class="glass-card k d2">
+          <div class="mono c-bronze" style="font-size:11px;letter-spacing:0.1em;">ИНСТИТУЦИОНАЛЬНЫЙ КЛЮЧ</div>
+          <h3 style="font-size:21px;font-weight:700;margin-top:8px;">Профильный диплом</h3>
+          <p style="font-size:13.8px;color:var(--muted-dark);line-height:1.54;margin-top:10px;">
+            Снимает формальные барьеры в информационной безопасности (<strong>54,1% ВО</strong>), системной аналитике (<strong>32,4%</strong>) и регулируемых корпорациях.
+          </p>
+        </div>
+
+        <div></div>
+
+        <div class="glass-card k d3">
+          <div class="mono c-steel" style="font-size:11px;letter-spacing:0.1em;">РЫНОЧНЫЙ МУЛЬТИПЛИКАТОР</div>
+          <h3 style="font-size:21px;font-weight:700;margin-top:8px;">Стек с 1-го курса</h3>
+          <p style="font-size:13.8px;color:var(--muted-dark);line-height:1.54;margin-top:10px;">
+            Python, SQL, Linux, API и пет-проекты закрывают <strong>88,0%</strong> полных описаний и открывают коммерческий сегмент <strong>100–110 тыс. ₽</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="k d4" style="text-align:center;font-size:12px;color:var(--muted-dark);margin-top:6px;">
+        Ограничения: срез 30 дней по первым 1 000 карточек выдачи API (36,9% и 10,0%); зарплатные различия носят описательный характер без контроля регионов.
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 10: GRAND FINALE -->
+  <section class="slide dark" data-theme="theme-obsidian" data-scene="9" data-name="Финал и вопросы AI-ассистенту">
+    <div class="wrap" style="text-align:center;max-width:900px;">
+      <div class="eyebrow k d1" style="justify-content:center;"><span class="eyebrow-bar"></span>09 · Итог<span class="eyebrow-bar"></span></div>
+      <h2 class="title-hero k d2" style="font-size:clamp(36px,5.2vw,72px);">
+        Диплом открывает дверь.<br/>
+        <span class="c-steel">Навыки определяют высоту.</span>
+      </h2>
+      <p class="lead k d3" style="margin:18px auto 0;">
+        Спасибо за внимание! Я готов ответить на вопросы лично — или можно задать любой вопрос встроенному AI-ассистенту голосом и текстом.
+      </p>
+
+      <div class="k d4">
+        <button class="studio-cta" id="finaleAskBtn">
+          <span>🎙</span>
+          <span>Задать вопрос AI-ассистенту</span>
+        </button>
+      </div>
+
+      <div class="k d5" style="margin-top:24px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;">
+        <button class="q-chip finale-chip" data-q="Почему данные собирались через учебный прокси milushkoff.ru/hh-api?">Зачем прокси HH API?</button>
+        <button class="q-chip finale-chip" data-q="Почему при опыте 1–3 года медиана ЗП с требованием ВО ниже на 13%?">Почему с ВО ЗП ниже на 13%?</button>
+        <button class="q-chip finale-chip" data-q="Насколько корректно умножать gross-зарплаты на 0,87 при прогрессивном НДФЛ?">Метод ×0,87</button>
+        <button class="q-chip finale-chip" data-q="Какие статистические критерии использовались и каковы значения p?">χ² и Манна—Уитни</button>
+      </div>
+
+      <div class="mono k d5" style="margin-top:34px;font-size:11.5px;color:var(--muted-light);">
+        ШАВРИН МИХАИЛ РОМАНОВИЧ · 1 КУРС, ГР. БИ-2602, СПбГЭУ
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. UPGRADED AUTONOMOUS 3D STUDIO ENGINE (ZERO MOUSE DEPENDENCE!)
+        Real Blinn-Phong specular highlights, closed cylinders, frustums,
+        3D solid torus rings, faceted crystal octahedrons, studio floor
+        shadows & smooth camera entrance easing on every slide.
+     ========================================================================= */
+  const canvas = document.getElementById('studio3d');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function rotPoint(p, rx, ry, rz) {
+    let x = p[0], y = p[1], z = p[2];
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+    const cz = Math.cos(rz), sz = Math.sin(rz);
+    return [x1 * cz - y2 * sz, x1 * sz + y2 * cz, z2];
+  }
+
+  function pushFace(faces, verts, rgb, alpha, spec) {
+    const v0 = verts[0], v1 = verts[1], v2 = verts[2];
+    const ax = v1[0]-v0[0], ay = v1[1]-v0[1], az = v1[2]-v0[2];
+    const bx = v2[0]-v0[0], by = v2[1]-v0[1], bz = v2[2]-v0[2];
+    let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    let zSum = 0;
+    for (let i = 0; i < verts.length; i++) zSum += verts[i][2];
+    faces.push({
+      verts,
+      n: [nx/nl, ny/nl, nz/nl],
+      z: zSum / verts.length,
+      rgb,
+      alpha: alpha === undefined ? 1 : alpha,
+      spec: spec === undefined ? 0.25 : spec
+    });
+  }
+
+  function addBox(faces, cx, cy, cz, sx, sy, sz, rx, ry, rz, rgb, alpha, spec) {
+    const hx = sx/2, hy = sy/2, hz = sz/2;
+    const lv = [
+      [-hx,-hy,-hz], [hx,-hy,-hz], [hx,hy,-hz], [-hx,hy,-hz],
+      [-hx,-hy, hz], [hx,-hy, hz], [hx,hy, hz], [-hx,hy, hz]
+    ];
+    const v = lv.map(p => {
+      const r = rotPoint(p, rx, ry, rz);
+      return [r[0]+cx, r[1]+cy, r[2]+cz];
+    });
+    const quads = [[4,5,6,7], [1,0,3,2], [0,4,7,3], [5,1,2,6], [3,7,6,2], [0,1,5,4]];
+    for (let q = 0; q < quads.length; q++) {
+      const idx = quads[q];
+      pushFace(faces, [v[idx[0]], v[idx[1]], v[idx[2]], v[idx[3]]], rgb, alpha, spec);
+    }
+  }
+
+  // Closed-cap Frustum / Cylinder (radTop != radBot creates funnels, beveled caps, diplomas, pedestals!)
+  function addFrustum(faces, cx, cy, cz, radTop, radBot, len, segs, rx, ry, rz, rgb, alpha, capped, spec) {
+    const half = len / 2;
+    const topR = [], botR = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const pt = rotPoint([ca * radTop, -half, sa * radTop], rx, ry, rz);
+      const pb = rotPoint([ca * radBot,  half, sa * radBot], rx, ry, rz);
+      topR.push([pt[0]+cx, pt[1]+cy, pt[2]+cz]);
+      botR.push([pb[0]+cx, pb[1]+cy, pb[2]+cz]);
+    }
+    for (let i = 0; i < segs; i++) {
+      const j = (i + 1) % segs;
+      pushFace(faces, [topR[i], topR[j], botR[j], botR[i]], rgb, alpha, spec);
+    }
+    if (capped) {
+      const cTop = rotPoint([0, -half, 0], rx, ry, rz);
+      const cBot = rotPoint([0,  half, 0], rx, ry, rz);
+      const ct = [cTop[0]+cx, cTop[1]+cy, cTop[2]+cz];
+      const cb = [cBot[0]+cx, cBot[1]+cy, cBot[2]+cz];
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        if (radTop > 1) pushFace(faces, [ct, topR[j], topR[i]], rgb, alpha, spec);
+        if (radBot > 1) pushFace(faces, [cb, botR[i], botR[j]], rgb, alpha, spec);
+      }
+    }
+  }
+
+  // Solid 3D Metallic Torus Ring (actual shaded 3D volume for Gyroscope & Filter Rings!)
+  function addTorusRing(faces, cx, cy, cz, R, tubeR, majSeg, minSeg, rx, ry, rz, rgb, alpha, spec) {
+    const grid = [];
+    for (let i = 0; i < majSeg; i++) {
+      const u = (i / majSeg) * Math.PI * 2;
+      const cu = Math.cos(u), su = Math.sin(u);
+      const ring = [];
+      for (let j = 0; j < minSeg; j++) {
+        const v = (j / minSeg) * Math.PI * 2;
+        const cv = Math.cos(v), sv = Math.sin(v);
+        const px = (R + tubeR * cv) * cu;
+        const py = tubeR * sv;
+        const pz = (R + tubeR * cv) * su;
+        const rp = rotPoint([px, py, pz], rx, ry, rz);
+        ring.push([rp[0]+cx, rp[1]+cy, rp[2]+cz]);
+      }
+      grid.push(ring);
+    }
+    for (let i = 0; i < majSeg; i++) {
+      const ni = (i + 1) % majSeg;
+      for (let j = 0; j < minSeg; j++) {
+        const nj = (j + 1) % minSeg;
+        pushFace(faces, [grid[i][j], grid[ni][j], grid[ni][nj], grid[i][nj]], rgb, alpha, spec);
+      }
+    }
+  }
+
+  // Faceted 3D Crystal Octahedron (for Synergy Core & Data Shards)
+  function addOctahedron(faces, cx, cy, cz, r, h, rx, ry, rz, rgb, alpha, spec) {
+    const pts = [
+      [0, -h, 0], [0, h, 0], [r, 0, 0], [0, 0, r], [-r, 0, 0], [0, 0, -r]
+    ].map(p => {
+      const rp = rotPoint(p, rx, ry, rz);
+      return [rp[0]+cx, rp[1]+cy, rp[2]+cz];
+    });
+    const tris = [
+      [0,3,2], [0,4,3], [0,5,4], [0,2,5],
+      [1,2,3], [1,3,4], [1,4,5], [1,5,2]
+    ];
+    for (let i = 0; i < tris.length; i++) {
+      const tr = tris[i];
+      pushFace(faces, [pts[tr[0]], pts[tr[1]], pts[tr[2]]], rgb, alpha, spec);
+    }
+  }
+
+  function projPt(v, fov, camZ) {
+    const pz = v[2] + camZ;
+    if (pz < 40) return null;
+    const s = fov / pz;
+    return [W * 0.5 + v[0] * s, H * 0.5 + v[1] * s, s];
+  }
+
+  function drawSortedFaces(faces, fov, camZ, lightDir, strokeCol) {
+    faces.sort((a, b) => b.z - a.z);
+    // Halfway vector for Blinn-Phong studio specular highlight (viewer at 0,0,-1)
+    let hx = lightDir[0], hy = lightDir[1], hz = lightDir[2] - 1;
+    const hl = Math.hypot(hx, hy, hz) || 1;
+    hx /= hl; hy /= hl; hz /= hl;
+
+    for (let i = 0; i < faces.length; i++) {
+      const f = faces[i];
+      const proj = [];
+      let behind = false;
+      for (let k = 0; k < f.verts.length; k++) {
+        const p = projPt(f.verts[k], fov, camZ);
+        if (!p) { behind = true; break; }
+        proj.push(p);
+      }
+      if (behind) continue;
+      const cross2d = (proj[1][0] - proj[0][0]) * (proj[2][1] - proj[0][1]) -
+                      (proj[1][1] - proj[0][1]) * (proj[2][0] - proj[0][0]);
+      if (cross2d < 0) continue;
+
+      const diff = Math.max(0, f.n[0]*lightDir[0] + f.n[1]*lightDir[1] + f.n[2]*lightDir[2]);
+      const specDot = Math.max(0, f.n[0]*hx + f.n[1]*hy + f.n[2]*hz);
+      const specAmt = Math.pow(specDot, 18) * (f.spec || 0.25) * 95;
+      const rim = Math.pow(Math.max(0, 1 - Math.abs(f.n[2])), 2.4) * 0.22;
+      const shade = 0.44 + diff * 0.60 + rim;
+
+      const r = Math.min(255, Math.round(f.rgb[0] * shade + specAmt));
+      const g = Math.min(255, Math.round(f.rgb[1] * shade + specAmt));
+      const b = Math.min(255, Math.round(f.rgb[2] * shade + specAmt));
+
+      ctx.beginPath();
+      ctx.moveTo(proj[0][0], proj[0][1]);
+      for (let k = 1; k < proj.length; k++) ctx.lineTo(proj[k][0], proj[k][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + f.alpha + ')';
+      ctx.fill();
+      if (strokeCol) {
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawFloorShadow(cx, cy, rx, ry, alpha) {
+    ctx.save();
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+    g.addColorStop(0, 'rgba(0,0,0,' + alpha + ')');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGlossyOrb(x, y, rad, cLight, cMid, cDark, glowAlpha) {
+    if (glowAlpha > 0) {
+      const g0 = ctx.createRadialGradient(x, y, rad * 0.2, x, y, rad * 2.1);
+      g0.addColorStop(0, cMid);
+      g0.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.save();
+      ctx.globalAlpha = glowAlpha;
+      ctx.fillStyle = g0;
+      ctx.beginPath();
+      ctx.arc(x, y, rad * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    const g = ctx.createRadialGradient(x - rad * 0.34, y - rad * 0.34, rad * 0.08, x, y, rad);
+    g.addColorStop(0, cLight);
+    g.addColorStop(0.50, cMid);
+    g.addColorStop(1, cDark);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+    // Crisp top-left glass reflection dot
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(x - rad*0.32, y - rad*0.34, rad*0.22, rad*0.12, -0.6, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  function drawFloatingBadge3D(pt3d, text, bg, fg, fov, camZ) {
+    const p = projPt(pt3d, fov, camZ);
+    if (!p) return;
+    ctx.save();
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    const tw = ctx.measureText(text).width + 18;
+    const th = 26;
+    const x = p[0] - tw / 2, y = p[1] - th / 2;
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.roundRect(x, y, tw, th, 9);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, p[0], p[1] + 0.5);
+    ctx.restore();
+  }
+
+  // Persistent Animated State (100% Autonomous!)
+  let activeScene = 0;
+  let sceneEnterAt = performance.now();
+  let s4TargetSkill = 60.6, s4CurSkill = 60.6;
+  let s4TargetEdu = 14.4, s4CurEdu = 14.4;
+  let s5Focus = 0;
+  let s6Focus = 0;
+  let s7TargetNoVo = 100, s7CurNoVo = 100;
+  let s7TargetWithVo = 87, s7CurWithVo = 87;
+  let s8Focus = 'ib';
+
+  // Globe nodes for Scene 2
+  const globePts = [];
+  for (let i = 0; i < 180; i++) {
+    const phi = Math.acos(1 - 2 * ((i + 0.5) / 180));
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    globePts.push({
+      x: Math.sin(phi) * Math.cos(theta),
+      y: Math.cos(phi),
+      z: Math.sin(phi) * Math.sin(theta),
+      hub: (i % 14 === 0)
+    });
+  }
+
+  // Filter shards for Scene 3
+  const sieveItems = Array.from({ length: 32 }, (_, i) => ({
+    phase: i / 32,
+    noise: i % 5 < 2,
+    angle: (i * 2.3999) % (Math.PI * 2),
+    r: 18 + (i % 5) * 14
+  }));
+
+  function renderStudio3D(ms) {
+    const t = ms * 0.001;
+    ctx.clearRect(0, 0, W, H);
+
+    // Smooth cinematic entrance ease (0 -> 1 over 0.9s on every slide change!)
+    const rawP = Math.min(1, (ms - sceneEnterAt) / 920);
+    const enter = 1 - Math.pow(1 - rawP, 3);
+
+    s4CurSkill += (s4TargetSkill - s4CurSkill) * 0.09;
+    s4CurEdu += (s4TargetEdu - s4CurEdu) * 0.09;
+    s7CurNoVo += (s7TargetNoVo - s7CurNoVo) * 0.09;
+    s7CurWithVo += (s7TargetWithVo - s7CurWithVo) * 0.09;
+
+    const fov = 740;
+    const camZ = 620 + (1 - enter) * 140; // Gentle cinematic camera dolly-in!
+    const light = [-0.45, -0.68, -0.58];
+    const faces = [];
+
+    if (activeScene === 0) {
+      // =====================================================================
+      // SCENE 1 (Apple Cover): Detailed 3D Mortarboard + Rolled Diploma (top-left)
+      // & Detailed 3D Titanium MacBook Pro with keyboard + glowing screen (bottom-right)
+      // =====================================================================
+      const offX = Math.min(W * 0.37, 430);
+      const offY = Math.min(H * 0.29, 200);
+      const bob = Math.sin(t * 1.25) * 9;
+
+      // Top-left: Detailed 3D Academic Mortarboard + Closed-Cap Diploma Scroll
+      const dx = -offX, dy = -offY + bob;
+      const dry = 0.45 + Math.sin(t * 0.55) * 0.22;
+      const drx = 0.38;
+      // Mortarboard skullcap + beveled board + bronze top button + tassel
+      addFrustum(faces, dx, dy - 38, 12, 34, 38, 22, 16, drx, dry, -0.12, [42, 46, 56], 1, true, 0.35);
+      addBox(faces, dx, dy - 52, 12, 92, 6, 92, drx, dry + 0.78, -0.12, [34, 38, 46], 1, 0.45);
+      addFrustum(faces, dx, dy - 58, 12, 6, 6, 6, 10, drx, dry, -0.12, [202, 162, 112], 1, true, 0.7);
+      // Rolled parchment diploma scroll (closed caps!) + bronze silk ribbon + wax seal
+      addFrustum(faces, dx + 6, dy + 22, 16, 26, 26, 148, 18, 0.28, dry, 1.38, [242, 238, 232], 1, true, 0.2);
+      addFrustum(faces, dx + 6, dy + 22, 16, 29, 29, 24, 18, 0.28, dry, 1.38, [186, 142, 92], 1, true, 0.65);
+      addFrustum(faces, dx + 6, dy + 22, -12, 13, 13, 6, 14, 1.55, dry, 0, [212, 172, 122], 1, true, 0.8);
+
+      // Bottom-right: Detailed 3D Titanium MacBook Pro
+      const lx = offX, ly = offY - bob;
+      const lry = -0.52 + Math.sin(t * 0.48) * 0.16;
+      const lrx = 0.30;
+      // Aluminum unibody base + dark keyboard inset + trackpad + hinge cylinder
+      addBox(faces, lx, ly + 30, 10, 182, 9, 124, lrx, lry, 0, [204, 208, 216], 1, 0.65);
+      addBox(faces, lx, ly + 25, 4, 142, 3, 56, lrx, lry, 0, [48, 52, 62], 1, 0.2);
+      addBox(faces, lx, ly + 25, -34, 58, 2, 32, lrx, lry, 0, [176, 180, 190], 1, 0.35);
+      addFrustum(faces, lx - 4, ly + 18, 52, 5, 5, 130, 10, lrx, lry, 1.57, [60, 64, 74], 1, true, 0.5);
+      // Thin display lid + bezel + glowing cobalt-steel screen
+      addBox(faces, lx - 10, ly - 24, 54, 180, 114, 6, lrx - 0.42, lry, 0, [36, 40, 48], 1, 0.6);
+      addBox(faces, lx - 10, ly - 24, 50, 166, 100, 3, lrx - 0.42, lry, 0, [56, 108, 198], 0.98, 0.75);
+      // Glowing bars inside the 3D screen
+      addBox(faces, lx - 26, ly - 32, 46, 86, 8, 2, lrx - 0.42, lry, 0, [168, 206, 255], 0.95, 0.9);
+      addBox(faces, lx - 44, ly - 16, 46, 50, 8, 2, lrx - 0.42, lry, 0, [224, 188, 140], 0.95, 0.9);
+
+      drawSortedFaces(faces, fov, camZ, light, 'rgba(0,0,0,0.05)');
+      // Refined floating titanium pearl orb in bottom-left
+      drawGlossyOrb(W * 0.13, H * 0.79 + Math.sin(t * 1.1) * 7, 24, '#FFFFFF', '#D8DCE4', '#9AA2B0', 0);
+
+    } else if (activeScene === 1) {
+      // =====================================================================
+      // SCENE 2 (Obsidian): Detailed 3D Data Globe + Orbiting 3D API Satellite
+      // =====================================================================
+      const R = Math.min(W, H) * 0.245 * (0.85 + enter * 0.15);
+      const cx = W * 0.5, cy = H * 0.54;
+      const ry = t * 0.24;
+      const rx = 0.22 + Math.sin(t * 0.35) * 0.06;
+
+      drawGlossyOrb(cx, cy, R, '#2B374D', '#121824', '#07090E', 0.40);
+
+      // Precision meridians & equator
+      ctx.strokeStyle = 'rgba(130, 174, 240, 0.17)';
+      ctx.lineWidth = 1;
+      for (let m = 0; m < 6; m++) {
+        const ang = (m / 6) * Math.PI + ry;
+        ctx.beginPath();
+        for (let s = 0; s <= 48; s++) {
+          const lat = (s / 48) * Math.PI * 2;
+          const p = rotPoint([Math.cos(lat)*Math.cos(ang), Math.sin(lat), Math.cos(lat)*Math.sin(ang)], rx, 0, 0);
+          const sc = fov / (camZ + p[2] * R);
+          const px = cx + p[0] * R * sc, py = cy + p[1] * R * sc;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      // Tilted orbital API data ring + glowing pulsing hubs
+      ctx.strokeStyle = 'rgba(212, 174, 130, 0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let s = 0; s <= 64; s++) {
+        const a = (s / 64) * Math.PI * 2;
+        const p = rotPoint([Math.cos(a) * R * 1.32, 0, Math.sin(a) * R * 1.32], 0.46, ry * 0.4, -0.25);
+        const sc = fov / (camZ + p[2]);
+        if (s === 0) ctx.moveTo(cx + p[0]*sc, cy + p[1]*sc);
+        else ctx.lineTo(cx + p[0]*sc, cy + p[1]*sc);
+      }
+      ctx.stroke();
+
+      // Surface vacancy nodes & bronze regional hubs
+      for (let i = 0; i < globePts.length; i++) {
+        const gp = globePts[i];
+        const p = rotPoint([gp.x, gp.y, gp.z], rx, ry, 0);
+        if (p[2] > 0.22) continue;
+        const sc = fov / (camZ + p[2] * R);
+        const px = cx + p[0] * R * sc, py = cy + p[1] * R * sc;
+        const alpha = Math.max(0.16, Math.min(0.96, 0.68 - p[2] * 0.55));
+        ctx.fillStyle = gp.hub
+          ? 'rgba(216, 178, 134, ' + alpha + ')'
+          : 'rgba(148, 190, 248, ' + (alpha * 0.72) + ')';
+        ctx.beginPath();
+        ctx.arc(px, py, gp.hub ? 3.5 : 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Detailed 3D Orbiting API Data Satellite (body + twin solar panels)
+      const satA = t * 0.75;
+      const satP = rotPoint([Math.cos(satA) * R * 1.32, 0, Math.sin(satA) * R * 1.32], 0.46, ry * 0.4, -0.25);
+      addBox(faces, satP[0], satP[1] + 24, satP[2], 14, 14, 14, t, t*0.8, 0, [212, 174, 130], 1, 0.8);
+      addBox(faces, satP[0] - 20, satP[1] + 24, satP[2], 18, 2, 10, t, t*0.8, 0, [86, 142, 232], 1, 0.7);
+      addBox(faces, satP[0] + 20, satP[1] + 24, satP[2], 18, 2, 10, t, t*0.8, 0, [86, 142, 232], 1, 0.7);
+      drawSortedFaces(faces, fov, camZ, light, 'rgba(255,255,255,0.12)');
+
+    } else if (activeScene === 2) {
+      // =====================================================================
+      // SCENE 3 (Warm Sand): Detailed 3D Translucent Glass Funnel + Solid Rings
+      // =====================================================================
+      drawFloorShadow(W * 0.5, H * 0.76, 115, 22, 0.11);
+
+      const fry = t * 0.25;
+      // Upper solid brushed-titanium intake ring
+      addTorusRing(faces, 0, -48, 0, 102, 7, 26, 8, 0.22, fry, 0, [196, 200, 208], 1, 0.7);
+      // Translucent glass funnel cone
+      addFrustum(faces, 0, 8, 0, 98, 42, 106, 24, 0.22, fry, 0, [190, 212, 242], 0.36, false, 0.85);
+      // Lower steel output nozzle ring
+      addTorusRing(faces, 0, 62, 0, 44, 6, 22, 8, 0.22, fry, 0, [68, 120, 212], 1, 0.75);
+
+      // Detailed 3D Faceted Data Shards entering funnel: 40% bronze noise rejected, 60% blue crystal pass through
+      for (let i = 0; i < sieveItems.length; i++) {
+        const it = sieveItems[i];
+        const prog = (it.phase + t * 0.17) % 1;
+        let x, y, z, col, alpha;
+        if (it.noise && prog > 0.44) {
+          const out = (prog - 0.44) / 0.56;
+          x = Math.cos(it.angle) * (it.r + out * 165);
+          z = Math.sin(it.angle) * (it.r + out * 100);
+          y = -150 + 0.44 * 300 + out * 28;
+          col = [184, 138, 90];
+          alpha = Math.max(0, 1 - out * 1.15);
+        } else {
+          const squeeze = prog > 0.46 ? 0.36 : 0.86;
+          x = Math.cos(it.angle + t * 0.45) * it.r * squeeze;
+          z = Math.sin(it.angle + t * 0.45) * it.r * squeeze;
+          y = -155 + prog * 320;
+          col = it.noise ? [154, 144, 136] : [58, 112, 210];
+          alpha = prog < 0.12 ? prog/0.12 : (prog > 0.88 ? (1-prog)/0.12 : 0.95);
+        }
+        if (alpha > 0.05) {
+          addOctahedron(faces, x, y + 8, z, 9, 12, t + i, t*0.8 + i, 0, col, alpha, 0.6);
+        }
+      }
+      drawSortedFaces(faces, fov, camZ, light, 'rgba(0,0,0,0.05)');
+
+    } else if (activeScene === 3) {
+      // =====================================================================
+      // SCENE 4 (ПОНЯЛА — Obsidian): Detailed 3D Multi-Tier Podium + Beveled
+      // Crystal-Steel Skills Monolith vs Brushed Bronze Degree Monolith
+      // =====================================================================
+      const hSkill = Math.max(40, s4CurSkill * 3.15) * enter;
+      const hEdu = Math.max(26, s4CurEdu * 3.15) * enter;
+      const baseY = 148;
+      const ry = -0.40 + Math.sin(t * 0.45) * 0.10;
+      const rx = 0.16;
+
+      // Multi-tier brushed studio podium with metallic rim
+      addFrustum(faces, 0, baseY + 18, 0, 168, 178, 16, 28, rx, ry, 0, [36, 40, 50], 0.96, true, 0.6);
+      addTorusRing(faces, 0, baseY + 10, 0, 166, 3.5, 28, 6, rx, ry, 0, [100, 148, 226], 0.75, 0.8);
+
+      // Left Monolith: Steel-Blue Skills Shaft + Silver Base Collar + Glass Crown Cap
+      addFrustum(faces, -66, baseY + 4, 0, 48, 52, 10, 8, rx, ry, 0, [180, 186, 198], 1, true, 0.7);
+      addBox(faces, -66, baseY - hSkill / 2, 0, 74, hSkill, 74, rx, ry, 0, [68, 124, 222], 0.95, 0.65);
+      addBox(faces, -66, baseY - hSkill - 5, 0, 78, 8, 78, rx, ry, 0, [156, 196, 255], 0.96, 0.9);
+
+      // Right Monolith: Warm-Bronze Degree Shaft + Base Collar + Crown Cap
+      addFrustum(faces, 70, baseY + 4, 0, 48, 52, 10, 8, rx, ry, 0, [150, 126, 98], 1, true, 0.65);
+      addBox(faces, 70, baseY - hEdu / 2, 0, 74, hEdu, 74, rx, ry, 0, [192, 148, 100], 0.95, 0.6);
+      addBox(faces, 70, baseY - hEdu - 5, 0, 78, 8, 78, rx, ry, 0, [232, 198, 156], 0.96, 0.85);
+
+      drawSortedFaces(faces, fov, camZ, light, 'rgba(255,255,255,0.12)');
+      drawFloatingBadge3D([-66, baseY - hSkill - 36, 0], '</> ' + s4CurSkill.toFixed(1).replace('.', ',') + '%', 'rgba(28,54,108,0.88)', '#BFDBFE', fov, camZ);
+      drawFloatingBadge3D([70, baseY - hEdu - 36, 0], 'ВО ' + s4CurEdu.toFixed(1).replace('.', ',') + '%', 'rgba(82,58,34,0.88)', '#F5DFC4', fov, camZ);
+
+    } else if (activeScene === 4) {
+      // =====================================================================
+      // SCENE 5 (White — Evolution): 3D Aluminum Platform + Paired Beveled Columns
+      // with Connecting 3D Trajectory Beams (Autonomous Focus Cycle!)
+      // =====================================================================
+      const pairs = [
+        { a: 52.6, b: 66.4, rgb: [62, 114, 210], lbl: '+13,8 п.п.' },
+        { a: 9.1,  b: 18.3, rgb: [184, 140, 92], lbl: '×2 рост' },
+        { a: 14.4, b: 4.8,  rgb: [120, 126, 136], lbl: '÷3 спад' }
+      ];
+      const ry = 0.34 + Math.sin(t * 0.4) * 0.08;
+      const rx = 0.22;
+      const baseY = 144;
+      const offsetX = -Math.min(W * 0.19, 230);
+
+      drawFloorShadow(W * 0.5 + offsetX * 0.92, H * 0.74, 180, 32, 0.09);
+
+      // Brushed Aluminum Base Platform
+      addBox(faces, offsetX - 4, baseY + 8, 0, 230, 10, 240, rx, ry, 0, [224, 227, 233], 0.96, 0.55);
+
+      for (let i = 0; i < pairs.length; i++) {
+        const pr = pairs[i];
+        const isFoc = (i === s5Focus);
+        const alpha = isFoc ? 1 : 0.36;
+        const zOff = (i - 1) * 76;
+        const hA = pr.a * 3.1 * enter;
+        const hB = pr.b * 3.1 * enter;
+        // "0 лет" silver cylinder + "1-3 года" colored beveled column with specular crown
+        addFrustum(faces, offsetX - 64, baseY - hA / 2, zOff, 20, 22, hA, 12, rx, ry, 0, [178, 184, 194], alpha * 0.9, true, 0.5);
+        addFrustum(faces, offsetX + 54, baseY - hB / 2, zOff, 24, 26, hB, 12, rx, ry, 0, pr.rgb, alpha, true, 0.7);
+      }
+      drawSortedFaces(faces, fov, camZ, light, 'rgba(0,0,0,0.05)');
+
+      // Crisp 3D trajectory connector arrow for the active pair
+      const fp = pairs[s5Focus];
+      const fz = (s5Focus - 1) * 76;
+      const pA = projPt([offsetX - 64, baseY - fp.a * 3.1 * enter - 12, fz], fov, camZ);
+      const pB = projPt([offsetX + 54, baseY - fp.b * 3.1 * enter - 12, fz], fov, camZ);
+      if (pA && pB) {
+        ctx.save();
+        ctx.strokeStyle = 'rgb(' + fp.rgb.join(',') + ')';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pA[0], pA[1]);
+        ctx.lineTo(pB[0], pB[1]);
+        ctx.stroke();
+        ctx.restore();
+        drawFloatingBadge3D([offsetX + 54, baseY - fp.b * 3.1 * enter - 34, fz], fp.lbl, 'rgba(29,29,31,0.88)', '#FFFFFF', fov, camZ);
+      }
+
+    } else if (activeScene === 5) {
+      // =====================================================================
+      // SCENE 6 (Warm Sand): Detailed 3D Architectural Glass-and-Titanium Stack
+      // with Metallic Rim Trims & Projected 3D Labels
+      // =====================================================================
+      const slabs = [
+        { h: 118, rgb: [62, 114, 210], txt: '46,3% · Стек' },
+        { h: 72,  rgb: [152, 156, 166], txt: '28,6% · Без указ.' },
+        { h: 42,  rgb: [76, 82, 96], txt: '14,3% · ВО + Стек' },
+        { h: 32,  rgb: [186, 142, 92], txt: '10,8% · Только ВО' }
+      ];
+      const cx = Math.min(W * 0.21, 250);
+      const ry = -0.54 + Math.sin(t * 0.45) * 0.08;
+      const rx = 0.26;
+      let cursorY = -124;
+
+      drawFloorShadow(W * 0.5 + cx * 0.92, H * 0.77, 130, 26, 0.10);
+
+      const labelPos = [];
+      for (let i = 0; i < slabs.length; i++) {
+        const sl = slabs[i];
+        const isSel = (i === s6Focus);
+        const pullX = isSel ? -36 * enter : 0;
+        const pullZ = isSel ? -26 * enter : 0;
+        const yMid = cursorY + sl.h / 2;
+        // Main beveled slab + thin metallic specular top plate
+        addBox(faces, cx + pullX, yMid, pullZ, 176, sl.h, 176, rx, ry, 0, sl.rgb, isSel ? 0.98 : 0.74, 0.65);
+        addBox(faces, cx + pullX, cursorY + 3, pullZ, 178, 5, 178, rx, ry, 0, [235, 238, 244], isSel ? 0.9 : 0.4, 0.9);
+        if (isSel) labelPos.push({ pt: [cx + pullX, yMid, pullZ - 105], txt: sl.txt });
+        cursorY += sl.h + 14;
+      }
+      drawSortedFaces(faces, fov, camZ, light, 'rgba(255,255,255,0.16)');
+      if (labelPos.length) {
+        drawFloatingBadge3D(labelPos[0].pt, labelPos[0].txt, 'rgba(29,29,31,0.90)', '#FFFFFF', fov, camZ);
+      }
+
+    } else if (activeScene === 6) {
+      // =====================================================================
+      // SCENE 7 (УДИВИЛАСЬ — Obsidian): Detailed 3D Fluted Titanium Salary
+      // Towers with Base Collars, Top Crowns, Mirror Floor & Gap Benchmark
+      // =====================================================================
+      const h1 = s7CurNoVo * 2.15 * enter;
+      const h2 = s7CurWithVo * 2.15 * enter;
+      const baseY = 146;
+      const ry = -0.44 + Math.sin(t * 0.45) * 0.08;
+      const rx = 0.16;
+
+      // Reflective stage floor glow
+      ctx.save();
+      const flGrad = ctx.createRadialGradient(W * 0.5, H * 0.74, 12, W * 0.5, H * 0.74, 250);
+      flGrad.addColorStop(0, 'rgba(182, 138, 88, 0.18)');
+      flGrad.addColorStop(0.6, 'rgba(59, 116, 212, 0.08)');
+      flGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = flGrad;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.5, H * 0.74, 250, 44, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Tower 1 (No VO — Higher)
+      addFrustum(faces, -66, baseY + 6, 0, 48, 52, 12, 16, rx, ry, 0, [170, 178, 192], 1, true, 0.75);
+      addFrustum(faces, -66, baseY - h1 / 2, 0, 40, 42, h1, 16, rx, ry, 0, [72, 128, 224], 0.96, true, 0.72);
+      addTorusRing(faces, -66, baseY - h1, 0, 41, 4, 20, 6, rx, ry, 0, [168, 204, 255], 1, 0.9);
+
+      // Tower 2 (With VO — Lower by 13%)
+      addFrustum(faces, 68, baseY + 6, 0, 48, 52, 12, 16, rx, ry, 0, [146, 122, 96], 1, true, 0.7);
+      addFrustum(faces, 68, baseY - h2 / 2, 0, 40, 42, h2, 16, rx, ry, 0, [196, 152, 104], 0.96, true, 0.68);
+      addTorusRing(faces, 68, baseY - h2, 0, 41, 4, 20, 6, rx, ry, 0, [238, 206, 168], 1, 0.9);
+
+      drawSortedFaces(faces, fov, camZ, light, 'rgba(255,255,255,0.12)');
+
+      // Crisp horizontal 3D benchmark comparison line between tower tops
+      const topA = projPt([-66, baseY - h1, 0], fov, camZ);
+      const topB = projPt([68, baseY - h2, 0], fov, camZ);
+      if (topA && topB) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(212, 176, 132, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(topA[0] + 24, topA[1]);
+        ctx.lineTo(topB[0], topA[1]);
+        ctx.lineTo(topB[0], topB[1]);
+        ctx.stroke();
+        ctx.restore();
+        drawFloatingBadge3D([-66, baseY - h1 - 30, 0], '₽ ' + Math.round(s7CurNoVo) + 'к', 'rgba(28,54,108,0.88)', '#BFDBFE', fov, camZ);
+        drawFloatingBadge3D([68, baseY - h2 - 30, 0], '₽ ' + (s7CurWithVo % 1 ? s7CurWithVo.toFixed(1).replace('.', ',') : Math.round(s7CurWithVo)) + 'к', 'rgba(82,58,34,0.88)', '#F5DFC4', fov, camZ);
+      }
+
+    } else if (activeScene === 7) {
+      // =====================================================================
+      // SCENE 8 (White — Role Reveal): 3D Glossy Studio Orbs Hovering over a
+      // Perspective 3D Coordinate Plane with Vertical Drop-Pins!
+      // =====================================================================
+      const cx = W * 0.50, cy = H * 0.54;
+      const mapW = Math.min(W * 0.28, 340);
+      const mapH = Math.min(H * 0.34, 250);
+
+      // Perspective 3D Glass Coordinate Floor Grid
+      const gridY = 128;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(29, 29, 31, 0.08)';
+      ctx.lineWidth = 1;
+      for (let g = -2; g <= 2; g++) {
+        const p1 = projPt([g * 82, gridY, -130], fov, camZ);
+        const p2 = projPt([g * 82, gridY,  130], fov, camZ);
+        if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); }
+        const p3 = projPt([-164, gridY, g * 64], fov, camZ);
+        const p4 = projPt([ 164, gridY, g * 64], fov, camZ);
+        if (p3 && p4) { ctx.beginPath(); ctx.moveTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]); ctx.stroke(); }
+      }
+      ctx.restore();
+
+      const orbs = [
+        { id: 'syseng',  ox: -0.42, oy: -0.40, r: 24, c1: '#A7F3D0', c2: '#3D8B68', c3: '#1F4D39', lbl: '110к' },
+        { id: 'dev',     ox: -0.14, oy: -0.20, r: 34, c1: '#BFDBFE', c2: '#3B74D4', c3: '#1D3E78', lbl: '100к' },
+        { id: 'qa',      ox: -0.26, oy:  0.04, r: 22, c1: '#DBEAFE', c2: '#6A9BE8', c3: '#2E5699', lbl: '95к' },
+        { id: 'analyst', ox:  0.14, oy: -0.18, r: 26, c1: '#FDE68A', c2: '#C2965B', c3: '#6E4E24', lbl: '100к' },
+        { id: 'ib',      ox:  0.44, oy:  0.34, r: 38, c1: '#F5D5B0', c2: '#B68A58', c3: '#5E4020', lbl: '76к' }
+      ];
+
+      for (let i = 0; i < orbs.length; i++) {
+        const o = orbs[i];
+        const isSel = (o.id === s8Focus);
+        const px = cx + o.ox * mapW;
+        const py = cy + o.oy * mapH + Math.sin(t * 1.45 + i * 1.2) * 5;
+        const floorY = cy + 124;
+
+        // Vertical drop-pin & soft shadow grounding the 3D orb on the coordinate plane
+        ctx.save();
+        ctx.strokeStyle = isSel ? 'rgba(29,29,31,0.28)' : 'rgba(29,29,31,0.10)';
+        ctx.lineWidth = isSel ? 1.5 : 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px, py + o.r);
+        ctx.lineTo(px, floorY);
+        ctx.stroke();
+        ctx.restore();
+        drawFloorShadow(px, floorY, o.r * 0.65, 5, isSel ? 0.16 : 0.08);
+
+        const r = o.r * (isSel ? 1.18 : 0.94) * (0.8 + enter * 0.2);
+        drawGlossyOrb(px, py, r, o.c1, o.c2, o.c3, isSel ? 0.30 : 0.06);
+        if (isSel) {
+          ctx.strokeStyle = 'rgba(29, 29, 31, 0.36)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(px, py, r + 7 + Math.sin(t * 3) * 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 11.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(o.lbl, px, py);
+      }
+
+    } else if (activeScene === 8 || activeScene === 9) {
+      // =====================================================================
+      // SCENE 9 & 10: Solid Shaded 3D Interlocking Bronze & Steel Metallic
+      // Gyroscope Rings Enclosing a Faceted 3D Crystal Core!
+      // =====================================================================
+      const isDark = (activeScene === 9);
+      const R = Math.min(W, H) * (isDark ? 0.22 : 0.18) * (0.82 + enter * 0.18);
+      const yShift = isDark ? -24 : 18;
+      if (!isDark) drawFloorShadow(W * 0.5, H * 0.77, 130, 22, 0.11);
+
+      // Faceted 3D Crystal Core (Skills)
+      addOctahedron(faces, 0, yShift, 0, R * 0.44, R * 0.58, 0.3 + t*0.32, t*0.55, 0.2, [74, 132, 226], isDark ? 0.58 : 0.94, 0.95);
+      // Outer Solid Shaded 3D Bronze Ring (Diploma)
+      addTorusRing(faces, 0, yShift, 0, R * 0.98, 7.5, 32, 8, 0.65 + Math.sin(t*0.5)*0.22, t*0.42, 0.28, [196, 152, 102], isDark ? 0.52 : 0.95, 0.85);
+      // Inner Solid Shaded 3D Titanium-Blue Ring (Applied Stack)
+      addTorusRing(faces, 0, yShift, 0, R * 0.76, 6.5, 28, 8, -0.58 + Math.cos(t*0.45)*0.22, -t*0.52, -0.35, [96, 148, 232], isDark ? 0.46 : 0.92, 0.85);
+
+      drawSortedFaces(faces, fov, camZ, light, isDark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.22)');
+    }
+
+    requestAnimationFrame(renderStudio3D);
+  }
+  requestAnimationFrame(renderStudio3D);
+
+  /* =========================================================================
+     2. AUTONOMOUS DECK NAVIGATION, AUTO-HIGHLIGHT & TIMERS
+     ========================================================================= */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const progressBar = document.getElementById('progressBar');
+  const slideCounter = document.getElementById('slideCounter');
+  const dotsWrap = document.getElementById('dotsWrap');
+  const slideCtxPill = document.getElementById('slideCtxPill');
+  const shutterPulse = document.getElementById('shutterPulse');
+
+  slides.forEach((_, idx) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (idx === 0 ? ' active' : '');
+    d.title = 'Сцена ' + (idx + 1);
+    d.addEventListener('click', () => goTo(idx));
+    dotsWrap.appendChild(d);
+  });
+  const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+
+  function animateCounters(slideEl) {
+    slideEl.querySelectorAll('[data-count]').forEach(el => {
+      const target = parseInt(el.getAttribute('data-count'), 10);
+      const start = performance.now();
+      const dur = 880;
+      function tick(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toLocaleString('ru-RU');
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // Autonomous subtle focus rotation on Scenes 5, 6, 8 (stops immediately if user clicks manually)
+  let autoCycleId = null;
+  function stopAutoCycle() { if (autoCycleId) { clearInterval(autoCycleId); autoCycleId = null; } }
+
+  function setTrajFocus(idx) {
+    s5Focus = idx;
+    document.querySelectorAll('.traj-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  }
+  function setSlabFocus(idx) {
+    s6Focus = idx;
+    document.querySelectorAll('.slab-row').forEach((r, i) => r.classList.toggle('active', i === idx));
+  }
+  const roleKeys = ['ib', 'dev', 'syseng', 'analyst', 'qa'];
+  let roleAutoPos = 0;
+  function selectRoleByKey(k) {
+    s8Focus = k;
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.toggle('active', t.getAttribute('data-role') === k));
+    const d = roles[k];
+    document.getElementById('rTag').textContent = d.tag;
+    document.getElementById('rTitle').textContent = d.title;
+    const mEl = document.getElementById('rMed');
+    mEl.textContent = d.med;
+    mEl.className = d.cls;
+    document.getElementById('rVo').textContent = d.vo;
+    document.getElementById('rDesc').textContent = d.desc;
+  }
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= total) return;
+    stopAutoCycle();
+
+    shutterPulse.classList.add('on');
+    setTimeout(() => shutterPulse.classList.remove('on'), 240);
+
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === idx) s.classList.add('active');
+      else if (i < idx) s.classList.add('prev');
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    current = idx;
+    activeScene = idx;
+    sceneEnterAt = performance.now();
+
+    const activeSlide = slides[idx];
+    document.body.className = activeSlide.getAttribute('data-theme') || 'theme-white';
+    progressBar.style.width = (((idx + 1) / total) * 100) + '%';
+    const numStr = String(idx + 1).padStart(2, '0');
+    slideCounter.textContent = numStr + ' / ' + String(total).padStart(2, '0');
+    const sName = activeSlide.getAttribute('data-name') || ('Сцена ' + (idx + 1));
+    slideCtxPill.textContent = 'СЦЕНА ' + numStr + ' · ' + sName.toUpperCase();
+
+    animateCounters(activeSlide);
+
+    // Start gentle autonomous focus cycles so everything moves gracefully without mouse!
+    if (idx === 4) {
+      setTrajFocus(0);
+      autoCycleId = setInterval(() => setTrajFocus((s5Focus + 1) % 3), 3600);
+    } else if (idx === 5) {
+      setSlabFocus(0);
+      autoCycleId = setInterval(() => setSlabFocus((s6Focus + 1) % 4), 3400);
+    } else if (idx === 7) {
+      roleAutoPos = 0;
+      selectRoleByKey('ib');
+      autoCycleId = setInterval(() => {
+        roleAutoPos = (roleAutoPos + 1) % roleKeys.length;
+        selectRoleByKey(roleKeys[roleAutoPos]);
+      }, 3800);
+    }
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
+  document.getElementById('fsBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  // 3:00 Timer
+  let timerRunning = false, secondsLeft = 180, timerId = null;
+  const timerBtn = document.getElementById('timerBtn');
+  function updateTimerView() {
+    const m = Math.floor(Math.max(0, secondsLeft) / 60);
+    const s = Math.max(0, secondsLeft) % 60;
+    timerBtn.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    timerBtn.style.color = secondsLeft <= 20 ? '#B68A58' : '';
+  }
+  function toggleTimer() {
+    if (timerRunning) { clearInterval(timerId); timerRunning = false; }
+    else {
+      if (secondsLeft <= 0) secondsLeft = 180;
+      timerRunning = true;
+      timerId = setInterval(() => { secondsLeft--; updateTimerView(); if (secondsLeft <= 0) clearInterval(timerId); }, 1000);
+    }
+  }
+  timerBtn.addEventListener('click', toggleTimer);
+
+  // Scene 4 Toggle
+  document.getElementById('s4Toggle').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    document.querySelectorAll('#s4Toggle .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (btn.getAttribute('data-mode') === 'full') {
+      s4TargetSkill = 88.0;
+      s4TargetEdu = 14.0;
+      document.getElementById('s4BgText').textContent = '6,3×';
+      document.getElementById('s4Mult').textContent = '6,3 раза';
+      document.getElementById('s4SkillNum').textContent = '88,0%';
+      document.getElementById('s4SkillSub').innerHTML = '44 из 50 полных описаний (и <strong>92,0%</strong> с учётом тегов key_skills, ср. 5,6 тега).';
+      document.getElementById('s4EduTitle').textContent = 'ЛЮБОЕ ВО В ПОЛНОМ ТЕКСТЕ';
+      document.getElementById('s4EduNum').textContent = '14,0%';
+      document.getElementById('s4EduSub').innerHTML = 'Лишь 7 из 50 карточек упоминают ВО (строгое — 6,0%). Любое формальное образование — 26,0%.';
+    } else {
+      s4TargetSkill = 60.6;
+      s4TargetEdu = 14.4;
+      document.getElementById('s4BgText').textContent = '4,2×';
+      document.getElementById('s4Mult').textContent = '4,2 раза';
+      document.getElementById('s4SkillNum').textContent = '60,6%';
+      document.getElementById('s4SkillSub').textContent = '726 из 1 199 вакансий содержат конкретный технологический стек уже в коротком сниппете.';
+      document.getElementById('s4EduTitle').textContent = 'СТРОГОЕ ОКОНЧЕННОЕ ВО';
+      document.getElementById('s4EduNum').textContent = '14,4%';
+      document.getElementById('s4EduSub').innerHTML = 'Лишь 173 вакансии требуют диплом без оговорок (любое упоминание ВО — 25,1%). В 50 полных карточках разрыв ещё сильнее: <strong>88,0%</strong> против <strong>14,0%</strong>.';
+    }
+  });
+
+  // Manual click overrides for Scenes 5, 6, 7, 8
+  document.querySelectorAll('.traj-btn').forEach(btn => {
+    btn.addEventListener('click', () => { stopAutoCycle(); setTrajFocus(parseInt(btn.getAttribute('data-traj'), 10)); });
+  });
+  document.querySelectorAll('.slab-row').forEach(row => {
+    row.addEventListener('click', () => { stopAutoCycle(); setSlabFocus(parseInt(row.getAttribute('data-slab'), 10)); });
+  });
+
+  const salData = {
+    std:   { a: 100, b: 87,    aTxt: '100 000 ₽', bTxt: '87 000 ₽',  bg: '−13%', note: 'Разрыв <strong>−13 000 ₽ (−13,0%)</strong> значим по критерию Манна—Уитни: <span class="mono" style="color:#E5E5EA;">U = 9 371,5; p = 0,001</span>. Устойчиво во всех 4 режимах.' },
+    nom:   { a: 105, b: 95,    aTxt: '105 000 ₽', bTxt: '95 000 ₽',  bg: '−9,5%', note: 'Проверка по номиналу без поправки на НДФЛ (n = 744): <strong>95 000 ₽</strong> с ВО против <strong>105 000 ₽</strong> без ВО.' },
+    net:   { a: 100, b: 85,    aTxt: '100 000 ₽', bTxt: '85 000 ₽',  bg: '−15%', note: 'Только исходно «на руки» (net, n = 441): <strong>85 000 ₽</strong> с ВО против <strong>100 000 ₽</strong> без ВО (−15,0%).' },
+    gross: { a: 120, b: 101.5, aTxt: '120 000 ₽', bTxt: '101 500 ₽', bg: '−15%', note: 'Только исходно «до вычета налогов» (gross, n = 303): <strong>101 500 ₽</strong> с ВО против <strong>120 000 ₽</strong> без ВО (−15,4%).' }
+  };
+  document.getElementById('s7Toggle').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    document.querySelectorAll('#s7Toggle .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const d = salData[btn.getAttribute('data-sal')];
+    s7TargetNoVo = d.a;
+    s7TargetWithVo = d.b;
+    document.getElementById('s7BgText').textContent = d.bg;
+    document.getElementById('s7NoVo').textContent = d.aTxt;
+    document.getElementById('s7WithVo').textContent = d.bTxt;
+    document.getElementById('s7Note').innerHTML = d.note;
+  });
+
+  const roles = {
+    ib:      { tag: 'Регулируемый сегмент', title: 'Информационная безопасность', med: '76 469 ₽', cls: 'mono c-bronze', vo: '54,1% ВО · 42,9% строгое ВО · 98 вак.', desc: 'Жёсткий барьер по диплому связан с нормами ФСТЭК и 152-ФЗ. Именно концентрация ВО в ИБ смещает медиану вакансий с дипломом вниз.' },
+    analyst: { tag: 'Системная база', title: 'Аналитика и системный анализ', med: '100 000 ₽', cls: 'mono c-bronze', vo: '32,4% ВО (бизнес-аналитика 33,3%)', desc: 'Высокий запрос на академическую базу и математическую подготовку при работе с корпоративными данными.' },
+    qa:      { tag: 'Рекорд по стеку', title: 'Тестировщик (QA)', med: '95 350 ₽', cls: 'mono c-steel', vo: '24,1% ВО · 9,3% строгое · 90,7% стек', desc: '9 из 10 работодателей требуют конкретные инструменты тестирования, а не формальный диплом.' },
+    dev:     { tag: 'Коммерческий рынок кода', title: 'Программист, разработчик', med: '100 000 ₽', cls: 'mono c-steel', vo: '23,7% ВО · 16,1% строгое · 186 вак.', desc: 'Высокие коммерческие оклады при умеренном образовательном барьере: решают код, алгоритмы и стек.' },
+    syseng:  { tag: 'Максимум дохода · минимум ВО', title: 'Системный инженер', med: '110 000 ₽', cls: 'mono c-sage', vo: '11,4% ВО · 6,8% строгое · 44 вак.', desc: 'Самая высокая медиана среди ролей при минимальном формальном барьере: оценивается опыт с инфраструктурой.' }
+  };
+  document.querySelectorAll('.role-tab').forEach(tab => {
+    tab.addEventListener('click', () => { stopAutoCycle(); selectRoleByKey(tab.getAttribute('data-role')); });
+  });
+
+  /* =========================================================================
+     3. LIVE AI ASSISTANT VIA PROXYAPI (STANDALONE, VOICE + SLIDE CONTEXT)
+     ========================================================================= */
+  const aiPanel = document.getElementById('aiPanel');
+  const aiOverlay = document.getElementById('aiOverlay');
+  const qInput = document.getElementById('qInput');
+  let aiOpen = false;
+
+  function openAi(focus) {
+    aiOpen = true;
+    aiPanel.classList.add('open');
+    aiOverlay.classList.add('open');
+    if (focus) setTimeout(() => qInput.focus(), 280);
+  }
+  function closeAi() {
+    aiOpen = false;
+    aiPanel.classList.remove('open');
+    aiOverlay.classList.remove('open');
+  }
+
+  document.getElementById('aiFabBtn').addEventListener('click', () => aiOpen ? closeAi() : openAi(true));
+  document.getElementById('closeAiBtn').addEventListener('click', closeAi);
+  aiOverlay.addEventListener('click', closeAi);
+  document.getElementById('finaleAskBtn').addEventListener('click', () => openAi(true));
+
+  document.querySelectorAll('.finale-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      openAi(false);
+      setTimeout(() => askAgent(chip.getAttribute('data-q')), 260);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    if (e.key === 'Escape' && aiOpen) { closeAi(); return; }
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key.toLowerCase() === 'q') { e.preventDefault(); aiOpen ? closeAi() : openAi(true); }
+    else if (e.key.toLowerCase() === 't') { toggleTimer(); }
+    else if (e.key.toLowerCase() === 'f') { document.getElementById('fsBtn').click(); }
+    else if (e.key >= '1' && e.key <= '9') { goTo(parseInt(e.key, 10) - 1); }
+    else if (e.key === '0') { goTo(9); }
+  });
+
+  const ARTICLE_SYSTEM_PROMPT = "Ты — живой интеллектуальный ассистент индивидуальной научной работы студента 1 курса бакалавриата СПбГЭУ (направление «Бизнес-информатика», профиль «Деловая аналитика», группа БИ-2602) Шаврина Михаила Романовича.\nМихаил выполнил это исследование полностью самостоятельно (один, без команды) и защищает его перед преподавателем.\n\nКАК ОТВЕЧАТЬ:\n1. Отвечай строго по сути заданного вопроса — живо, естественно, как умный собеседник на защите, без заученных шаблонов и канцелярита.\n2. Опирайся только на реальные факты, цифры и методологию из статьи, таблицы Calc и технического контекста ниже. Ничего не выдумывай.\n3. Отвечай лаконично (обычно 2–5 предложений, если не просят подробный разбор), чётко называя точные цифры, проценты и p-value.\n4. Никогда не говори «мы сделали» или «наша команда» — автор один (Михаил Шаврин), поэтому используй формулировки «в исследовании Михаила», «в работе», «автор собрал/очистил».\n5. Не используй markdown-заголовки (#) и громоздкие списки — пиши связным, лёгким для чтения и голосовой озвучки русским текстом (можно выделять ключевые цифры **жирным**).\n6. Если в начале вопроса есть служебная пометка [Текущий слайд: ...], учитывай её для понимания контекста, но не цитируй саму пометку в ответе.\n\n=== ТЕХНИЧЕСКИЕ ДЕТАЛИ СБОРА ДАННЫХ (collect_hh_data.py) ===\n- Почему использовался адрес https://milushkoff.ru/hh-api (сайт Милушкова): это учебный прокси-сервер для открытого HeadHunter API (hh.ru), предоставленный в рамках учебного задания преподавателем. Он транслирует запросы к официальному открытому API HeadHunter по его спецификации (GET /professional_roles, GET /vacancies, GET /vacancies/{id}) с персональным учебным токеном и контролируемым лимитом 60 запросов в минуту, что позволяет студенту воспроизводимо и безопасно выгружать реальные актуальные вакансии без блокировок и регистрации отдельного приложения на hh.ru.\n- Скрипт написан на стандартной библиотеке Python 3 (без сторонних пакетов), API-ключ не хранится в коде (передаётся через переменную окружения HH_STUDY_TOKEN или скрытый ввод), реализованы паузы 1,25–1,60 сек и обработка HTTP 429/5xx.\n- Двухэтапная процедура контрольной подвыборки полных карточек: сначала из первично отфильтрованных IT-кандидатов равномерно выгружены 60 карточек (по 30 на группу опыта), затем применены финальные строгие правила IT-релевантности (синхронизированные с Calc) — в итоге получены ровно 50 валидных полных IT-карточек (24 без опыта + 26 с опытом 1–3 года).\n\n=== ПОЛНЫЙ ТЕКСТ НАУЧНОЙ СТАТЬИ (ShavrinMR_2602.odt) ===\nШаврин М. Р.\nДиплом или реальные навыки: эмпирический анализ требований к начинающим IT-специалистам на российском рынке труда1ГРНТИ 06.77.61© Шаврин М. Р., 2026Шаврин Михаил Романович — студент 1 курса бакалавриата направления «Бизнес-информатика» (гр. БИ-2602), СПбГЭУ. Адрес: 191023, г. Санкт-Петербург, наб. канала Грибоедова, д. 30–32, лит. А (Postal address: 30–32A Griboedov Canal Emb., Saint Petersburg, 191023, Russia). Тел.: +7 (911) 819-29-04. E-mail: mihailshavrin000@gmail.com.Поступила в редакцию 23.11.2026.\nАннотация. В статье анализируется соотношение требований к высшему образованию (ВО) и конкретным навыкам в очищенной выборке из 1 199 IT-вакансий HeadHunter API и 50 полных карточек. Конкретные IT-навыки упоминаются в 2,4 раза чаще любого ВО (60,6% против 25,1%) и в 4,2 раза чаще строгого оконченного ВО без оговорок (14,4%); в полных описаниях — 88,0% против 14,0%. При опыте 1–3 года медиана ЗП с требованием ВО ниже на 13,0% (p = 0,001).\nКлючевые слова: рынок труда, IT-специалисты, высшее образование, профессиональные навыки, HeadHunter API, медианная заработная плата.\nShavrin M. R.\nDegree or Real Skills: Empirical Analysis of Employer Requirements for Entry-Level IT Specialists in the Russian Labor Market\nAbstract. The paper analyzes higher education and technical skill requirements in a cleaned sample of 1,199 entry-level IT vacancies from the HeadHunter API and 50 full job cards. Specific IT skills appear 2.4 times more often than any degree mention (60.6% vs. 25.1%) and 4.2 times more often than strict completed degrees (14.4%), reaching 88.0% vs. 14.0% in full texts. At 1–3 years of experience, degree-requiring postings show a 13.0% lower median wage (p = 0.001).\nKeywords: labor market, IT specialists, higher education, hard skills, HeadHunter API, median wage.\nВведение (Introduction)\nЦифровая трансформация экономики России поддерживает высокий спрос на кадры в сфере информационных технологий (IT) [3]. На стартовом сегменте рынка труда актуальным остаётся вопрос о том, что служит главным фильтром найма — формальный диплом о высшем образовании (ВО) или прикладные навыки. В теории человеческого капитала Г. Беккера образование трактуется как инвестиция в производительность [7], а в сигнальной модели М. Спенса — как сигнал способностей при отсутствии стажа [13].\nЗарубежные исследования онлайн-вакансий фиксируют переход к найму на основе навыков (skills-based hiring): Дж. Фуллер с соавторами отмечают смягчение требования степени бакалавра в технологических профессиях [11], Д. Деминг и Л. Кан выявили дифференциацию спроса на навыки между фирмами [9], а Д. Деминг и К. Норей обосновали быстрое устаревание STEM-компетенций [10]. При этом П. Блэр, Д. Деминг и А. Модестино с соавторами показывают рост формальных фильтров при избытке кандидатов [8; 12]. На российском рынке труда отдача от образования и совмещение учёбы с работой изучены В. Е. Гимпельсоном, Р. И. Капелюшниковым, С. Ю. Рощиным, В. Н. Рудаковым и в обзорах НИУ ВШЭ [1; 3; 5; 6]; уровни образования закреплены Федеральным законом № 273-ФЗ [4].\nЦель работы — количественно оценить частоту требований к ВО и конкретным IT-навыкам в выгруженных вакансиях начинающих специалистов и описать сопутствующие различия зарплатных предложений. Вопрос: насколько часто в вакансиях начинающих IT-специалистов встречаются требования к ВО и конкретным навыкам? Гипотеза: прикладные IT-навыки требуются существенно чаще диплома о ВО, а упоминание ВО не сопровождается устойчиво более высокой медианой зарплатного предложения.\nМетоды (Methods)\nДанные собраны 20 ноября 2026 г. скриптом Python через учебный прокси HeadHunter API (https://milushkoff.ru/hh-api) по спецификации открытого API [2]. Из GET /professional_roles (категория «Информационные технологии») отобраны 19 ролей специалистов без директоров и руководителей. Через GET /vacancies (area=113 — Россия, period=30 дней, per_page=100) выгружены первые 10 страниц (по 1 000 карточек) двух выборок: «Без опыта» (noExperience; найдено API 2 711, выгружено 36,9%) и «Опыт 1–3 года» (between1And3; найдено 9 977, выгружено 10,0%). Исследуются первые 1 000 карточек каждой выдачи с последующей очисткой.\nОчистка и все расчёты выполнены формулами LibreOffice Calc с журналом обработки. Из 2 000 уникальных записей (0 дубликатов) исключены 28 руководящих/Senior-позиций и 773 нерелевантные не-IT вакансии (739 автоматически через РЕГВ, включая 56 карточек «Консультант поддержки клиентов Ozon», колл-центры, флористов, станки ЧПУ и аппаратную ВЧ/СВЧ-радиотехнику, и 34 при ручной проверке с фиксацией причины, включая мехобработку ЧПУ, аутсорсинговые и букмекерские колл-центры, офисную СМК и линии с требованиями к домашнему ПК/гарнитуре). Итоговая выборка составила N = 1 199 IT-вакансий (506 без опыта и 693 с опытом 1–3 года). Для контрольной проверки из первично отфильтрованного массива равномерно отобраны 60 полных карточек (по 30 на группу, GET /vacancies/{id}), из которых после финальной очистки IT-релевантности сформирована подвыборка из 50 валидных IT-карточек (24 без опыта и 26 с опытом 1–3 года; 100% соответствие листу «Данные» подтверждено формулой).\nРегулярными выражениями (РЕГВ) в snippet.requirement разделены четыре категории образования (исключая «образование не имеет значения» и отделяя слово «студент» от ВО): строгое оконченное ВО (без оговорок), желательное ВО / альтернатива СПО или курсов, допущение неоконченного ВО / старших курсов и отдельно возможность работы студента. В шаблонах IT-навыков исключены ложные срабатывания на бытовые требования («ПК с Windows 10», «уверенный пользователь ПК») при сохранении реальных навыков администрирования, настройки и ремонта ОС/ПК, а также разработки ПО и ПЛИС/FPGA. Для зарплат отобраны рублёвые месячные предложения (RUR, MONTH; 744 записи, 0 выбросов вне 15 000–500 000 руб.; при вилке — (от+до)/2, при одной границе — её значение, пропуски пустые). Умножение gross (303 шт.) на 0,87 применено как условная стандартизация по базовой ставке 13% (не являющаяся точным расчётом выплаты при прогрессивной шкале НДФЛ с 2025 г.); устойчивость проверена на номинале, только net (441 шт.) и только gross. Критерии χ² (Пирсона и Йейтса) и Манна—Уитни реализованы формулами на листах «Результаты» и «Статистика_MW».\nРезультаты (Results)\nВ очищенной IT-выборке (N = 1 199) требования к конкретным техническим навыкам существенно преобладают над образовательными фильтрами (табл. 1). Конкретный стек указан в 60,6% сниппетов (726 вакансий), тогда как любое упоминание ВО (оконченное или неоконченное, без слова «студент») — в 25,1% (301), а строгое оконченное ВО без оговорок «желательно / или СПО» — в 14,4% (173). Прикладные IT-навыки запрашиваются в 2,4 раза чаще совокупного ВО и в 4,2 раза чаще строгого оконченного ВО.\nТаблица 1\nЧастота требований к образованию и навыкам в очищенной IT-выборке (N = 1 199)\n[ТАБЛИЦА СТАТЬИ]\nКатегория требования (РЕГВ) | Без опыта (n = 506) | Опыт 1–3 года (n = 693) | Всего (N = 1 199) | Разница, п.п. (p)\nВысшее образование (итого ВО / неоконч.) | 22,3% (113) | 27,1% (188) | 25,1% (301) | +4,8 (0,059)\nв т. ч. строгое оконченное ВО (без оговорок) | 9,1% (46) | 18,3% (127) | 14,4% (173) | +9,2 (<0,001)\nв т. ч. желательное ВО / альтернатива СПО | 7,1% (36) | 7,1% (49) | 7,1% (85) | 0,0 (0,977)\nв т. ч. допуск неоконченного ВО / ВУЗ | 6,1% (31) | 1,7% (12) | 3,6% (43) | −4,4 (<0,001)\nОтдельно: возможность работы студента | 4,0% (20) | 0,7% (5) | 2,1% (25) | −3,2 (<0,001)\nЛюбое формальное образование (ВО / СПО) | 28,7% (145) | 31,2% (216) | 30,1% (361) | +2,5 (0,349)\nКонкретные IT-навыки (≥ 1 тех. блок) | 52,6% (266) | 66,4% (460) | 60,6% (726) | +13,8 (<0,001)\nв т. ч. сети, администр./настр. ОС и ПК | 28,3% (143) | 31,3% (217) | 30,0% (360) | +3,1 (0,255)\nв т. ч. программирование, веб, 1С, FPGA | 15,8% (80) | 22,8% (158) | 19,8% (238) | +7,0 (0,003)\nв т. ч. QA, ИБ, Git, API, Service Desk | 10,1% (51) | 13,3% (92) | 11,9% (143) | +3,2 (0,092)\nв т. ч. SQL и базы данных | 5,3% (27) | 8,7% (60) | 7,3% (87) | +3,3 (0,029)\nГибкие навыки (soft skills) | 14,4% (73) | 4,8% (33) | 8,8% (106) | −9,7 (<0,001)\nПрофиль «Только навыки (без ВО)» | 40,7% (206) | 50,4% (349) | 46,3% (555) | +9,6 (<0,001)\n[/ТАБЛИЦА СТАТЬИ]\nИсточник: расчёты автора в LibreOffice Calc по данным HeadHunter API (20.11.2026); p по критерию χ² Пирсона.\nМежгрупповое сравнение выявило значимые структурные сдвиги (рис. 1). Доля строгого оконченного ВО при опыте 1–3 года вдвое выше (18,3% против 9,1%; χ² Пирсона = 20,20; Йейтса = 19,46; p < 0,001), тогда как допущение неоконченного ВО (6,1% против 1,7%; p < 0,001) и допуск студентов (4,0% против 0,7%; p < 0,001) чаще встречаются без опыта. Запрос на гибкие навыки снижается втрое (с 14,4% до 4,8%; χ² = 33,90; p < 0,001), а доля IT-навыков значимо растёт с 52,6% до 66,4% (χ² = 23,35; p < 0,001) за счёт программирования (22,8% против 15,8%), QA/ИБ (13,3% против 10,1%) и SQL (8,7% против 5,3%). Лидирует профиль «Только навыки (без ВО)» — 46,3% (555 вакансий); «И ВО, и навыки» требуются в 14,3%, «Только ВО» — в 10,8%.\nРис. 1. Доля очищенных IT-вакансий с требованиями к образованию и навыкам (%). Источник: HeadHunter API (20.11.2026).\nСреди 744 сопоставимых зарплатных предложений (табл. 2, рис. 2) медиана в группе 1–3 года (100 000 руб.) на 71,6% выше, чем без опыта (58 290 руб.; U = 27 370,0; Z = 14,27; p < 0,001). Без опыта медианы близки (60 000 руб. с ВО против 58 290 руб. без ВО, +2,9%), однако распределение вакансий без ВО смещено вверх за счёт правого хвоста (среднее 67 608 против 59 279 руб.; средний ранг 189,5 против 161,2; U = 8 889,0; Z = 2,02; p = 0,044). В группе 1–3 года медиана с требованием ВО на 13,0% ниже, чем без него (87 000 против 100 000 руб.; U = 9 371,5; Z = 3,23; p = 0,001). Проверка устойчивости подтвердила ту же направленность по номиналу (95 000 против 105 000 руб.), только по net (85 000 против 100 000 руб.) и только по gross (101 500 против 120 000 руб.).\nТаблица 2\nСопоставимые месячные зарплатные предложения (RUR, условная стандартизация gross×0,87, n = 744)\n[ТАБЛИЦА СТАТЬИ]\nСегмент выборки | Кол-во ЗП | Среднее, руб. | Медиана, руб. | Мин., руб. | Макс., руб.\nВся очищенная IT-выборка | 744 | 93 630 | 76 063 | 20 000 | 478 500\nБез опыта (noExperience) — всего | 367 | 65 997 | 58 290 | 20 000 | 191 400\nв т. ч. с требованием ВО | 71 | 59 279 | 60 000 | 23 571 | 130 000\nв т. ч. без требования ВО | 296 | 67 608 | 58 290 | 20 000 | 191 400\nв т. ч. с конкр. IT-навыками | 175 | 68 120 | 64 000 | 23 925 | 175 000\nОпыт 1–3 года (between1And3) — всего | 377 | 120 529 | 100 000 | 30 800 | 478 500\nв т. ч. с требованием ВО | 83 | 98 049 | 87 000 | 47 850 | 478 500\nв т. ч. без требования ВО | 294 | 126 876 | 100 000 | 30 800 | 424 125\nв т. ч. с конкр. IT-навыками | 237 | 111 196 | 100 000 | 30 800 | 478 500\n[/ТАБЛИЦА СТАТЬИ]\nИсточник: расчёты автора в LibreOffice Calc по данным HeadHunter API (20.11.2026).\nРис. 2. Медианные зарплатные предложения (руб./мес., усл. стандартизация) в разрезе опыта и требований. Источник: HeadHunter API (20.11.2026).\nПроверка 50 валидных полных карточек (GET /vacancies/{id}) подтвердила устойчивость вывода: в полных текстах доля ВО составила 14,0% (7 из 50: 3 строгое, 2 желательное/СПО и 2 неоконченное; против 12,0% в сниппетах тех же карточек), любого формального образования — 26,0% (13/50), тогда как конкретные IT-навыки выявлены в 88,0% описаний (44/50: 83,3% без опыта и 92,3% при опыте 1–3 года), поле key_skills заполнено в 74,0% карточек (в среднем 5,6 тега), а навыки или теги суммарно присутствуют в 92,0% вакансий (46/50).\nОбсуждение (Discussion)\nРезультаты подтверждают гипотезу и согласуются с переходом IT-сектора к найму по навыкам [11]. Отделение строгого ВО от желательного показало, что строгий диплом без оговорок фигурирует лишь в каждой седьмой вакансии (14,4%), а исключение бытовых упоминаний «ПК с Windows 10» и производственных не-IT ролей обеспечило корректную оценку прикладных навыков (60,6% в сниппетах и 88,0% в полных описаниях). Зарплатные различия носят описательный характер и не доказывают причинного влияния диплома или стажа: данные не контролируют отрасль и регион, а суммы отражают предложения работодателей, а не фактический доход.\nОсновное объяснение межгрупповых различий связано с профессиональным составом выборки. Без опыта 40,9% приходится на техническую поддержку (ВО 17,8%, строгое ВО — 5,8%, медиана 58 290 руб.), а при опыте 1–3 года её доля падает до 19,5% при росте доли разработки, администрирования и ИБ. Внутри ролей разрыв по ВО многократен: максимум — в информационной безопасности (54,1% ВО и 42,9% строгого ВО, медиана 76 469 руб., что обусловлено требованиями регуляторов и 152-ФЗ) и аналитике (32,4%). В программировании (медиана 100 000 руб.) ВО указано в 23,7% (строгое — 16,1%), в тестировании — в 24,1% (при 90,7% тех. навыков), у системных инженеров (110 000 руб.) — в 11,4%. Преобладание ВО в регулируемых сегментах и более высокие оклады в коммерческой разработке объясняют более низкую медиану вакансий с ВО в группе 1–3 года.\nОграничения: анализ первых 1 000 карточек каждой выдачи API (36,9% и 10,0% найденных вакансий — доли описывают выгруженный массив, а не весь рынок IT-вакансий России), 30-дневный срез и условность стандартизации gross-зарплат. Практический ориентир для студентов — сочетание профильного образования (важного в ИБ и аналитике) с ранним освоением прикладного стека и проектной практикой [6; 13].\nЗаключение\nАнализ 1 199 очищенных IT-вакансий и 50 полных карточек HeadHunter API показал, что конкретные технические навыки упоминаются в 2,4 раза чаще любого ВО (60,6% против 25,1%) и в 4,2 раза чаще строгого оконченного ВО без оговорок (14,4%); в полных описаниях разрыв достигает 88,0% (92,0% с учётом key_skills) против 14,0%. Гипотеза подтверждена: упоминание ВО не сопровождается более высоким распределением зарплатных предложений ни без опыта (p = 0,044 в пользу смещения распределения без ВО), ни при опыте 1–3 года (медиана 100 000 против 87 000 руб.; p = 0,001), что отражает профессиональную структуру рынка.\nЛИТЕРАТУРА\n1. Гимпельсон В. Е., Капелюшников Р. И., Рощин С. Ю. Российский рынок труда: тенденции, институты, структурные изменения. — М.: Изд. дом Высшей школы экономики, 2017. — 148 с.\n2. Документация открытого API HeadHunter (hh.ru) [Электронный ресурс]. — URL: https://api.hh.ru/openapi/redoc (дата обращения: 20.11.2026).\n3. Индикаторы цифровой экономики: 2024: статистический сборник / В. Л. Абашкин, Г. И. Абдрахманова, К. О. Вишневский, Л. М. Гохберг и др.; Нац. исслед. ун-т «Высшая школа экономики». — М.: ИСИЭЗ ВШЭ, 2024. — 276 с.\n4. Об образовании в Российской Федерации: Федеральный закон от 29.12.2012 № 273-ФЗ // Собрание законодательства РФ. — 2012. — № 53 (ч. 1). — Ст. 7598.\n5. Образование в цифрах: 2024: краткий статистический сборник / Т. А. Варламова, Л. М. Гохберг, О. К. Озерова и др.; Нац. исслед. ун-т «Высшая школа экономики». — М.: ИСИЭЗ ВШЭ, 2024. — 132 с.\n6. Рощин С. Ю., Рудаков В. Н. Совмещение учёбы и работы студентами российских вузов // Вопросы образования. — 2014. — № 2. — С. 152–179.\n7. Becker G. S. Human Capital: A Theoretical and Empirical Analysis, with Special Reference to Education. — 3rd ed. — Chicago: University of Chicago Press, 1993. — 390 p.\n8. Blair P. Q., Deming D. J. Structural Increases in Demand for Skill after the Great Recession // AEA Papers and Proceedings. — 2020. — Vol. 110. — P. 362–365.\n9. Deming D., Kahn L. B. Skill Requirements across Firms and Labor Markets: Evidence from Job Postings for Professionals // Journal of Labor Economics. — 2018. — Vol. 36, № S1. — P. S337–S369.\n10. Deming D. J., Noray K. Earnings Dynamics, Changing Job Skills, and STEM Careers // The Quarterly Journal of Economics. — 2020. — Vol. 135, № 4. — P. 1965–2005.\n11. Fuller J., Langer C., Nitschke J., O'Kane L., Sigelman M., Taska B. The Emerging Degree Reset: How the Shift to Skills-Based Hiring Holds the Keys to Growing the U.S. Workforce at a Time of Talent Shortage. — Boston: The Burning Glass Institute; Harvard Business School, 2022. — 56 p.\n12. Modestino A. S., Shoag D., Ballance J. Upskilling: Do Employers Demand Greater Skill When Workers Are Plentiful? // The Review of Economics and Statistics. — 2020. — Vol. 102, № 4. — P. 793–805.\n13. Spence M. Job Market Signaling // The Quarterly Journal of Economics. — 1973. — Vol. 87, № 3. — P. 355–374.\n\n=== СВОДНЫЕ ТАБЛИЦЫ РАСЧЁТОВ ИЗ LIBREOFFICE CALC (ShavrinMR_2602.ods, лист «Результаты») ===\nРЕЗУЛЬТАТЫ ИССЛЕДОВАНИЯ: ДИПЛОМ ИЛИ РЕАЛЬНЫЕ НАВЫКИ В IT-ВАКАНСИЯХ (ОЧИЩЕННАЯ ВЫБОРКА)\nВсе показатели, проверка устойчивости ЗП и критерии χ² и Манна—Уитни рассчитаны живыми формулами Calc без локалезависимых текстовых преобразований (20.11.2026).\nТаблица 1. Контроль объёма, релевантности и качества выборки\nПоказатель | Без опыта (noExperience) | Опыт 1–3 года (between1And3) | Всего по выборке | Доля от исходной | Примечание\nИсходная выгрузка первых 10 стр. API (строк) | 1 000 | 1 000 | 2 000 | 100,0% | found API: 2 711 (36,9%) и 9 977 (10,0%)\nИсключено: дубликаты vacancy_id | 0 | 0 | 0 | 0,0% | Уникальных ID: 2 000\nИсключено: руководящие / Senior / Lead | 8 | 20 | 28 | 1,4% | Фильтр по названию (AD)\nИсключено: не-IT, колл-центры, ЧПУ, ВЧ/СВЧ (AH=0) | 486 | 287 | 773 | 38,6% | РЕГВ (739) + ручная проверка (34)\nИтого очищенных IT-вакансий в анализе (N) | 506 | 693 | 1 199 | 60,0% | Уникальные, строго IT-профиль\nВалидных с заполненным сниппетом требований | 500 | 686 | 1 186 | 98,9% | Доля от валидных N\nВалидных с сопоставимой ЗП (RUR/мес) | 367 | 377 | 744 | 62,1% | 303 gross + 441 net, 0 выбросов\nТаблица 2. Частота требований к образованию и навыкам в очищенной IT-выборке (N = 1 199)\nКатегория требования (РЕГВ) | Без опыта (%) | Опыт 1–3 года (%) | Всего (%) | Без опыта (шт.) | Опыт 1–3 (шт.) | Всего (шт.) | Разница (п.п.)\nВысшее обр. (итого ВО / неоконч.) | 22,3% | 27,1% | 25,1% | 113 | 188 | 301 | 4,8\nЛюбое формальное обр. (ВО / СПО) | 28,7% | 31,2% | 30,1% | 145 | 216 | 361 | 2,5\nКонкретные IT-навыки (≥ 1 блок) | 52,6% | 66,4% | 60,6% | 266 | 460 | 726 | 13,8\nГибкие навыки (soft skills) | 14,4% | 4,8% | 8,8% | 73 | 33 | 106 | -9,7\nАнглийский язык | 2,6% | 1,9% | 2,2% | 13 | 13 | 26 | -0,7\n• Строгое оконченное ВО (без оговорок) | 9,1% | 18,3% | 14,4% | 46 | 127 | 173 | 9,2\n• Желательное ВО или альтернатива СПО | 7,1% | 7,1% | 7,1% | 36 | 49 | 85 | -0,0\n• Допущение неоконченного ВО / ВУЗ | 6,1% | 1,7% | 3,6% | 31 | 12 | 43 | -4,4\n• Отдельно: допуск студентов | 4,0% | 0,7% | 2,1% | 20 | 5 | 25 | -3,2\n• Навыки: сети, адм./настр. ОС и ПК | 28,3% | 31,3% | 30,0% | 143 | 217 | 360 | 3,1\n• Навыки: программирование, веб, 1С, FPGA | 15,8% | 22,8% | 19,8% | 80 | 158 | 238 | 7,0\n• Навыки: QA, ИБ, Git, API, SD | 10,1% | 13,3% | 11,9% | 51 | 92 | 143 | 3,2\n• Навыки: SQL и базы данных | 5,3% | 8,7% | 7,3% | 27 | 60 | 87 | 3,3\n• Навыки: Excel, BI, аналитика | 6,9% | 7,4% | 7,2% | 35 | 51 | 86 | 0,4\n• Навыки: дизайн, UI/UX, 3D, CAD | 0,8% | 0,9% | 0,8% | 4 | 6 | 10 | 0,1\nТаблица 3. Сочетание требований «Высшее образование (итого) × Конкретные IT-навыки»\nПрофиль требований в сниппете | Без опыта (%) | Опыт 1–3 года (%) | Всего (%) | Без опыта (шт.) | Опыт 1–3 (шт.) | Всего (шт.) | Разница (п.п.)\nТолько навыки | 40,7% | 50,4% | 46,3% | 206 | 349 | 555 | 9,6\nИ ВО, и навыки | 11,9% | 16,0% | 14,3% | 60 | 111 | 171 | 4,2\nТолько ВО | 10,5% | 11,1% | 10,8% | 53 | 77 | 130 | 0,6\nБез явных указаний в сниппете | 37,0% | 22,5% | 28,6% | 187 | 156 | 343 | -14,4\nКонтрольная сумма (должна быть 100%) | 100,0% | 100,0% | 100,0% | 506 | 693 | 1 199 | 0,0\nТаблица 4. Сопоставимые зарплатные предложения (RUR/мес, условная стандартизация gross×0,87, n = 744)\nСегмент выборки | Кол-во ЗП (СЧЁТ) | Среднее (СРЗНАЧ) | Медиана (МЕДИАНА) | Минимум (МИН) | Максимум (МАКС) | Доля сегмента с ЗП | Примечание\nВся очищенная IT-выборка | 744 | 93 630 ₽ | 76 063 ₽ | 20 000 ₽ | 478 500 ₽ | 62,1% | RUR/мес, 0 выбросов\nБез опыта (noExperience) — всего | 367 | 65 997 ₽ | 58 290 ₽ | 20 000 ₽ | 191 400 ₽ | 72,5% | Условная стандартизация\nОпыт 1–3 года (between1And3) — всего | 377 | 120 529 ₽ | 100 000 ₽ | 30 800 ₽ | 478 500 ₽ | 54,4% | Условная стандартизация\nБез опыта: с требованием ВО | 71 | 59 279 ₽ | 60 000 ₽ | 23 571 ₽ | 130 000 ₽ | 62,8% | ВО итого\nБез опыта: без требования ВО | 296 | 67 608 ₽ | 58 290 ₽ | 20 000 ₽ | 191 400 ₽ | 75,3% | Без упоминания ВО\nОпыт 1–3 года: с требованием ВО | 83 | 98 049 ₽ | 87 000 ₽ | 47 850 ₽ | 478 500 ₽ | 44,1% | ВО итого\nОпыт 1–3 года: без требования ВО | 294 | 126 876 ₽ | 100 000 ₽ | 30 800 ₽ | 424 125 ₽ | 58,2% | Без упоминания ВО\nБез опыта: с конкр. IT-навыками | 175 | 68 120 ₽ | 64 000 ₽ | 23 925 ₽ | 175 000 ₽ | 65,8% | ≥ 1 тех. блок\nБез опыта: без конкр. IT-навыков | 192 | 64 062 ₽ | 58 000 ₽ | 20 000 ₽ | 191 400 ₽ | 80,0% | Без тех. стека в сниппете\nОпыт 1–3 года: с конкр. IT-навыками | 237 | 111 196 ₽ | 100 000 ₽ | 30 800 ₽ | 478 500 ₽ | 51,5% | ≥ 1 тех. блок\nОпыт 1–3 года: без конкр. IT-навыков | 140 | 136 329 ₽ | 100 000 ₽ | 40 890 ₽ | 424 125 ₽ | 60,1% | Без тех. стека в сниппете\nВся выборка: с требованием ВО | 154 | 80 175 ₽ | 70 000 ₽ | 23 571 ₽ | 478 500 ₽ | 51,2% | Обе группы опыта\nВся выборка: без требования ВО | 590 | 97 141 ₽ | 80 000 ₽ | 20 000 ₽ | 424 125 ₽ | 65,7% | Обе группы опыта\nТаблица 4б. Сводное сопоставление медианных зарплат (источник для Диаграммы 2)\nКатегория вакансий | Без опыта (₽/мес) | Опыт 1–3 года (₽/мес) | Абс. разница (₽) | Отн. разница (%) | Пояснение\nВсе IT-вакансии | 58 290 ₽ | 100 000 ₽ | 41 710 ₽ | 71,6% | Межгрупповое различие медиан\nС требованием ВО | 60 000 ₽ | 87 000 ₽ | 27 000 ₽ | 45,0% | Упоминание ВО / неоконч. ВО\nБез требования ВО | 58 290 ₽ | 100 000 ₽ | 41 710 ₽ | 71,6% | Без явного требования ВО\nС IT-навыками | 64 000 ₽ | 100 000 ₽ | 36 000 ₽ | 56,2% | Указан ≥ 1 тех. блок навыков\nБез IT-навыков | 58 000 ₽ | 100 000 ₽ | 42 000 ₽ | 72,4% | Без явных тех. навыков в сниппете\nТаблица 4в. Проверка устойчивости медианных зарплат при альтернативных способах обработки (RUR/мес)\nВариант обработки зарплаты | Кол-во ЗП | Без опыта: всего | Без опыта: ВО | Без опыта: без ВО | 1–3 года: всего | 1–3 года: ВО | 1–3 года: без ВО\n1) Усл. стандартизация (gross×0,87) | 744 | 58 290 ₽ | 60 000 ₽ | 58 290 ₽ | 100 000 ₽ | 87 000 ₽ | 100 000 ₽\n2) Номинал (без поправки на НДФЛ) | 744 | 60 000 ₽ | 63 500 ₽ | 60 000 ₽ | 100 000 ₽ | 95 000 ₽ | 105 000 ₽\n3) Только исходно net (gross=False) | 441 | 59 000 ₽ | 61 750 ₽ | 58 000 ₽ | 100 000 ₽ | 85 000 ₽ | 100 000 ₽\n4) Только исходно gross (gross=True) | 303 | 67 000 ₽ | 67 500 ₽ | 67 000 ₽ | 115 000 ₽ | 101 500 ₽ | 120 000 ₽\nТаблица 5. Топ-10 IT-ролей в очищенной выборке: распределение и требования\nПрофессиональная роль HH | Без опыта (шт.) | Опыт 1–3 (шт.) | Всего (шт.) | Доля с ВО (%) | Строгое ВО (%) | IT-навыки (%) | Соотнош. Навыки/ВО\nСпециалист технической поддержки | 207 | 135 | 342 | 17,8% | 5,8% | 48,5% | 2,72\nСистемный администратор | 59 | 134 | 193 | 23,8% | 11,9% | 66,8% | 2,80\nПрограммист, разработчик | 53 | 133 | 186 | 23,7% | 16,1% | 65,1% | 2,75\nСпециалист по информационной безопасности | 35 | 63 | 98 | 54,1% | 42,9% | 77,6% | 1,43\nАналитик | 36 | 38 | 74 | 32,4% | 20,3% | 52,7% | 1,62\nТестировщик | 30 | 24 | 54 | 24,1% | 9,3% | 90,7% | 3,77\nСистемный инженер | 23 | 21 | 44 | 11,4% | 6,8% | 61,4% | 5,40\nBI-аналитик, аналитик данных | 12 | 29 | 41 | 17,1% | 9,8% | 78,0% | 4,57\nСетевой инженер | 9 | 20 | 29 | 24,1% | 6,9% | 58,6% | 2,43\nБизнес-аналитик | 7 | 17 | 24 | 33,3% | 25,0% | 41,7% | 1,25\nТаблица 6. Контрольная проверка по 50 валидным полным карточкам IT (лист «Контроль_карточек», 100% валидны в «Данные»)\nПоказатель в подвыборке (N = 50 валидных IT) | Без опыта (n=24) | Опыт 1–3 (n=26) | Всего (N=50) | Без опыта (%) | Опыт 1–3 (%) | Всего (%) | Контроль валид.\nВО (итого) в сниппете требований | 5 | 1 | 6 | 20,8% | 3,8% | 12,0% | 50\nВО (итого) в полном тексте описания | 6 | 1 | 7 | 25,0% | 3,8% | 14,0% | 50\n• в т. ч. строгое оконченное ВО | 2 | 1 | 3 | 8,3% | 3,8% | 6,0% | 50\n• в т. ч. желательное ВО / альтернатива СПО | 2 | 0 | 2 | 8,3% | 0,0% | 4,0% | 50\n• в т. ч. допуск неоконченного ВО | 2 | 0 | 2 | 8,3% | 0,0% | 4,0% | 50\nЛюбое формальное образование в полном тексте | 10 | 3 | 13 | 41,7% | 11,5% | 26,0% | 50\nЗаполнено структурированное поле key_skills | 19 | 18 | 37 | 79,2% | 69,2% | 74,0% | 50\nКонкретные IT-навыки в сниппете | 11 | 18 | 29 | 45,8% | 69,2% | 58,0% | 50\nКонкретные IT-навыки в полном тексте + тегах | 20 | 24 | 44 | 83,3% | 92,3% | 88,0% | 50\nКонкретные навыки ИЛИ теги key_skills (итого) | 22 | 24 | 46 | 91,7% | 92,3% | 92,0% | 50\nТаблица 7. Воспроизводимая статистическая проверка: критерий χ² Пирсона (df = 1, классический и с поправкой Йейтса)\nПризнак сравнения (noExperience vs between1And3) | O11 (без оп.) | O21 (1–3 г.) | E11 (ожид.) | χ² Пирсона | p (Пирсон) | χ² Йейтса | p (Йейтс)\nВысшее образование (итого ВО / неоконч.) | 113 | 188 | 127,0 | 3,58 | 0,0585 | 3,33 | 0,0681\nСтрогое оконченное ВО (без оговорок) | 46 | 127 | 73,0 | 20,20 | 0,0000 | 19,46 | 0,0000\nЖелательное ВО или альтернатива СПО | 36 | 49 | 35,9 | 0,00 | 0,9767 | 0,00 | 1,0000\nДопущение неоконченного ВО / старшие курсы | 31 | 12 | 18,1 | 16,34 | 0,0001 | 15,09 | 0,0001\nВозможность трудоустройства студента | 20 | 5 | 10,6 | 14,96 | 0,0001 | 13,41 | 0,0002\nЛюбое формальное образование (ВО / СПО) | 145 | 216 | 152,3 | 0,88 | 0,3489 | 0,76 | 0,3827\nКонкретные IT-навыки (≥ 1 тех. блок) | 266 | 460 | 306,4 | 23,35 | 0,0000 | 22,77 | 0,0000\nГибкие навыки (soft skills) | 73 | 33 | 44,7 | 33,90 | 0,0000 | 32,71 | 0,0000\nТаблица 8. Воспроизводимая статистическая проверка: U-критерий Манна—Уитни (ранжирование и учёт связей на листе «Статистика_MW»)\nСравниваемые зарплатные массивы (усл. net) | n1 | n2 | Сумма рангов R1 | U-статистика | Связи Σ(t³−t) | Z (попр. непр.) | Двустороннее p\nОпыт 1–3 года vs Без опыта (все валидные ЗП) | 377 | 367 | 182 242,0 | 27 370,0 | 320 100 | 14,27 | 0,0000\nБез опыта: с требованием ВО vs без требования ВО | 71 | 296 | 11 445,0 | 8 889,0 | 83 892 | 2,02 | 0,0436\nОпыт 1–3 года: с требованием ВО vs без требования ВО | 83 | 294 | 12 857,5 | 9 371,5 | 69 726 | 3,23 | 0,0012";
+  const DEFAULT_PROXYAPI_KEY = 'sk-y93mAha73Ua2Frm2uWMuMvLv2Fu1lMRE';
+  const STORAGE_KEY = 'shavrin_apple3d_v2_proxyapi';
+
+  function loadConfig() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+    return {
+      apiKey: (saved.apiKey !== undefined ? saved.apiKey : DEFAULT_PROXYAPI_KEY).trim(),
+      model: (saved.model || 'gpt-4o-mini').trim()
+    };
+  }
+
+  let cfg = loadConfig();
+  let chatHistory = [];
+
+  const modelSelect = document.getElementById('modelSelect');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const statusDot = document.getElementById('statusDot');
+  const engineStatusLabel = document.getElementById('engineStatusLabel');
+  const connTestMsg = document.getElementById('connTestMsg');
+
+  function syncUI() {
+    modelSelect.value = cfg.model;
+    if (!modelSelect.value) modelSelect.value = 'gpt-4o-mini';
+    apiKeyInput.value = cfg.apiKey;
+    engineStatusLabel.textContent = 'ProxyAPI · ' + cfg.model;
+    statusDot.style.background = '#34D399';
+  }
+  function saveUI() {
+    cfg.model = modelSelect.value || 'gpt-4o-mini';
+    cfg.apiKey = apiKeyInput.value.trim() || DEFAULT_PROXYAPI_KEY;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+    engineStatusLabel.textContent = 'ProxyAPI · ' + cfg.model;
+  }
+
+  modelSelect.addEventListener('change', saveUI);
+  apiKeyInput.addEventListener('input', saveUI);
+  document.getElementById('statusBadge').addEventListener('click', () => document.getElementById('apiCfgBox').classList.toggle('open'));
+  document.getElementById('apiCfgBtn').addEventListener('click', () => document.getElementById('apiCfgBox').classList.toggle('open'));
+
+  async function postJson(url, headers, bodyObj) {
+    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(bodyObj) });
+    const text = await res.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (e) {}
+    if (!res.ok) {
+      const msg = data?.error?.message || data?.detail || text.slice(0, 180) || ('HTTP ' + res.status);
+      const err = new Error('HTTP ' + res.status + ': ' + msg);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function isSafariLocalFile() {
+    const ua = navigator.userAgent || '';
+    const isSafari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|YaBrowser/.test(ua);
+    return isSafari && window.location.protocol === 'file:';
+  }
+
+  async function callLiveProxyAPI(userQuestion) {
+    const key = cfg.apiKey || DEFAULT_PROXYAPI_KEY;
+    const activeName = slides[current]?.getAttribute('data-name') || ('Сцена ' + (current + 1));
+    const enriched = '[Текущий слайд: Слайд ' + (current + 1) + ' — ' + activeName + ']\n' + userQuestion;
+
+    const messages = [
+      { role: 'system', content: ARTICLE_SYSTEM_PROMPT },
+      ...chatHistory.slice(-12).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text })),
+      { role: 'user', content: enriched }
+    ];
+
+    const primary = cfg.model || 'gpt-4o-mini';
+    const routes = [];
+    if (primary.startsWith('google/')) {
+      routes.push({ url: 'https://openai.api.proxyapi.ru/v1/chat/completions', model: primary });
+      routes.push({ url: 'https://api.proxyapi.ru/openai/v1/chat/completions', model: 'gpt-4o-mini' });
+    } else {
+      routes.push({ url: 'https://api.proxyapi.ru/openai/v1/chat/completions', model: primary });
+      if (primary !== 'gpt-4o-mini') routes.push({ url: 'https://api.proxyapi.ru/openai/v1/chat/completions', model: 'gpt-4o-mini' });
+      routes.push({ url: 'https://openai.api.proxyapi.ru/v1/chat/completions', model: 'openai/gpt-4o-mini' });
+    }
+
+    const errors = [];
+    for (const r of routes) {
+      const payload = { model: r.model, messages, temperature: 0.3, max_tokens: 750 };
+      try {
+        const data = await postJson(r.url, { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }, payload);
+        const reply = data?.choices?.[0]?.message?.content?.trim();
+        if (reply) return { reply, modelUsed: r.model };
+      } catch (directErr) {
+        errors.push(r.model + ': ' + directErr.message);
+        if (directErr.status === 401 || directErr.status === 402 || directErr.status === 403) break;
+      }
+    }
+    throw new Error(errors.join(' | '));
+  }
+
+  document.getElementById('testConnBtn').addEventListener('click', async () => {
+    saveUI();
+    connTestMsg.style.color = '#93C5FD';
+    connTestMsg.textContent = 'Проверяю связь с ProxyAPI...';
+    try {
+      const res = await callLiveProxyAPI('Одним коротким предложением назови объём очищенной выборки N и долю строгого ВО.');
+      connTestMsg.style.color = '#34D399';
+      connTestMsg.textContent = '✓ Работает (' + res.modelUsed + '): ' + res.reply;
+      engineStatusLabel.textContent = 'Онлайн · ' + res.modelUsed;
+      statusDot.style.background = '#34D399';
+    } catch (err) {
+      connTestMsg.style.color = '#FCA5A5';
+      connTestMsg.textContent = isSafariLocalFile()
+        ? '✕ Safari блокирует API из локального файла — откройте этот HTML в Chrome или Edge!'
+        : ('✕ Ошибка: ' + err.message);
+      statusDot.style.background = '#EF4444';
+    }
+  });
+
+  let ttsEnabled = true;
+  const ttsToggleBtn = document.getElementById('ttsToggleBtn');
+  ttsToggleBtn.addEventListener('click', () => {
+    ttsEnabled = !ttsEnabled;
+    ttsToggleBtn.textContent = ttsEnabled ? '🔊' : '🔇';
+    if (!ttsEnabled) window.speechSynthesis?.cancel();
+  });
+
+  const BACKTICK_RE = new RegExp('\\x60', 'g');
+  const INLINE_CODE_RE = new RegExp('\\x60([^\\x60]+)\\x60', 'g');
+
+  function speakText(raw) {
+    if (!ttsEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const clean = raw.replace(/\*\*/g, '').replace(BACKTICK_RE, '').replace(/₽/g, 'рублей').replace(/χ²/g, 'хи-квадрат').replace(/—/g, ', ');
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'ru-RU';
+    utter.rate = 1.05;
+    window.speechSynthesis.speak(utter);
+  }
+
+  const chatFeed = document.getElementById('chatFeed');
+  function formatMd(text) {
+    return text
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(INLINE_CODE_RE, '<code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:4px;">$1</code>')
+      .replace(/\n/g, '<br/>');
+  }
+  function appendMsg(text, who, extraCls) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + (who === 'user' ? 'msg-user' : 'msg-ai') + (extraCls ? ' ' + extraCls : '');
+    div.innerHTML = formatMd(text);
+    chatFeed.appendChild(div);
+    chatFeed.scrollTop = chatFeed.scrollHeight;
+    return div;
+  }
+
+  document.getElementById('clearChatBtn').addEventListener('click', () => {
+    chatHistory = [];
+    window.speechSynthesis?.cancel();
+    chatFeed.innerHTML = '';
+    appendMsg('История диалога очищена. Готов к новому вопросу!', 'ai');
+  });
+
+  async function askAgent(question) {
+    const q = question.trim();
+    if (!q) return;
+    appendMsg(q, 'user');
+    const thinkingEl = appendMsg('Думаю над ответом...', 'ai');
+    try {
+      const res = await callLiveProxyAPI(q);
+      chatHistory.push({ role: 'user', text: q });
+      chatHistory.push({ role: 'assistant', text: res.reply });
+      engineStatusLabel.textContent = 'Онлайн · ' + res.modelUsed;
+      statusDot.style.background = '#34D399';
+      thinkingEl.innerHTML = formatMd(res.reply);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+      speakText(res.reply);
+    } catch (err) {
+      statusDot.style.background = '#EF4444';
+      engineStatusLabel.textContent = 'Ошибка API';
+      thinkingEl.classList.add('msg-err');
+      thinkingEl.innerHTML = isSafariLocalFile()
+        ? '<strong>Safari блокирует API из локального файла.</strong> Откройте презентацию в Google Chrome или Microsoft Edge.'
+        : ('<strong>Не удалось связаться с ProxyAPI:</strong> ' + formatMd(err.message));
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', () => {
+    const val = qInput.value; qInput.value = ''; askAgent(val);
+  });
+  qInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); const val = qInput.value; qInput.value = ''; askAgent(val); }
+  });
+  document.getElementById('chipsRow').addEventListener('click', (e) => {
+    const chip = e.target.closest('.q-chip');
+    if (chip) askAgent(chip.getAttribute('data-q'));
+  });
+
+  const micBtn = document.getElementById('micBtn');
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null, isRecording = false;
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => { isRecording = true; micBtn.classList.add('recording'); qInput.placeholder = 'Слушаю вопрос...'; window.speechSynthesis?.cancel(); };
+    recognition.onresult = (event) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) { transcript += event.results[i][0].transcript; }
+      qInput.value = transcript;
+      if (event.results[event.results.length - 1].isFinal) { const finalQ = transcript.trim(); qInput.value = ''; askAgent(finalQ); }
+    };
+    recognition.onerror = () => { isRecording = false; micBtn.classList.remove('recording'); qInput.placeholder = 'Микрофон недоступен — введите вопрос текстом...'; };
+    recognition.onend = () => { isRecording = false; micBtn.classList.remove('recording'); qInput.placeholder = 'Задайте любой живой вопрос по статье...'; };
+  }
+
+  micBtn.addEventListener('click', () => {
+    if (!recognition) { appendMsg('Голосовой ввод не поддерживается в этом браузере — введите вопрос текстом, а ответ я озвучу вслух.', 'ai'); return; }
+    if (isRecording) recognition.stop();
+    else { try { recognition.start(); } catch (e) {} }
+  });
+
+  syncUI();
+  goTo(0);
+})();
+</script>
+</body>
+</html>
